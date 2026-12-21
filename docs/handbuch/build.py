@@ -1,6 +1,6 @@
 # Builds the Token-Sparer handbook as PDF (German and English), same layout rules as the backsAIde handbooks:
 # A4, title page with version line, table of contents with page numbers (second pass via pymupdf), footer.
-# Usage: python docs/handbuch/build.py [output folder] [de|en|beide]
+# Usage: python docs/handbuch/build.py [de|en|beide]   (output: docs/handbuch/pdf/)
 import base64
 import json
 import os
@@ -14,12 +14,24 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import inhalt  # noqa: E402
 
-VERSION = json.load(open(os.path.join(HIER, '..', '..', 'package.json'), encoding='utf-8'))['version']
+with open(os.path.join(HIER, '..', '..', 'package.json'), encoding='utf-8') as _f:
+    _version = json.load(_f)['version']
+if not re.fullmatch(r'\d+\.\d+\.\d+', _version):
+    raise SystemExit(f'Unerwartete Version in package.json: {_version!r}')
+VERSION = _version
 STAND = '21.12.2026'
-AUS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HIER, 'pdf')
-WAHL = sys.argv[2] if len(sys.argv) > 2 else 'beide'
-SPRACHEN = ['de', 'en'] if WAHL == 'beide' else [WAHL]
+# Fixed output folder and fixed choices: no path or language is taken from the command line as is.
+AUS = os.path.join(HIER, 'pdf')
+WAHLEN = {'de': ('de',), 'en': ('en',), 'beide': ('de', 'en')}
+_wahl = sys.argv[1] if len(sys.argv) > 1 else 'beide'
+if _wahl not in WAHLEN:
+    raise SystemExit('Aufruf: python docs/handbuch/build.py [de|en|beide]')
+SPRACHEN = next(werte for name, werte in WAHLEN.items() if name == _wahl)
 os.makedirs(AUS, exist_ok=True)
+# Chrome prints into fixed work files; the finished PDF is then moved to its final name.
+DRUCK_HTML = os.path.join(HIER, '_druck.html')
+DRUCK_PDF = os.path.join(HIER, '_druck.pdf')
+DRUCK_OPTS = os.path.join(HIER, '_druck.json')
 
 with open(os.path.join(HIER, '..', '..', '.claude-plugin', 'icon.svg'), 'rb') as _f:
     LOGO = 'data:image/svg+xml;base64,' + base64.b64encode(_f.read()).decode('ascii')
@@ -110,20 +122,27 @@ def bilder_pruefen(doc):
         raise SystemExit('Bilder fehlen, erst mit tools/shots.mjs aufnehmen:\n  ' + '\n  '.join(fehlen))
 
 
-def drucken(t, html_datei, pdf_datei):
+def drucken(t):
+    """Prints DRUCK_HTML to DRUCK_PDF; the command line holds only fixed paths, the options go through a file."""
     foot = FOOT.format(copy='© 2026 Timo Kaepplinger', ver=VERSION, hb=t['hb'], seite=t['seite'], von=t['von'])
     opts = {'paperWidth': 8.27, 'paperHeight': 11.69, 'marginTop': 0.71, 'marginBottom': 0.79, 'marginLeft': 0.67, 'marginRight': 0.67,
             'printBackground': True, 'displayHeaderFooter': True, 'headerTemplate': '<span></span>', 'footerTemplate': foot, 'preferCSSPageSize': True}
-    for _ in range(3):
-        if os.path.exists(pdf_datei):
-            os.remove(pdf_datei)
-        try:
-            r = subprocess.run(['node', os.path.join(HIER, 'tools', 'pdf.mjs'), html_datei, pdf_datei, json.dumps(opts)], capture_output=True, text=True, timeout=120)
-        except subprocess.TimeoutExpired:
-            continue
-        if r.returncode == 0 and os.path.exists(pdf_datei):
-            return
-    raise SystemExit(f'PDF nicht erzeugt: {pdf_datei}')
+    with open(DRUCK_OPTS, 'w', encoding='utf-8') as f:
+        json.dump(opts, f)
+    befehl = ['node', os.path.join(HIER, 'tools', 'pdf.mjs'), DRUCK_HTML, DRUCK_PDF, DRUCK_OPTS]
+    try:
+        for _ in range(3):
+            if os.path.exists(DRUCK_PDF):
+                os.remove(DRUCK_PDF)
+            try:
+                r = subprocess.run(befehl, capture_output=True, text=True, timeout=120)
+            except subprocess.TimeoutExpired:
+                continue
+            if r.returncode == 0 and os.path.exists(DRUCK_PDF):
+                return
+        raise SystemExit('PDF nicht erzeugt')
+    finally:
+        os.remove(DRUCK_OPTS)
 
 
 def kapitelseiten(pdf_datei, kaps):
@@ -143,17 +162,16 @@ def kapitelseiten(pdf_datei, kaps):
 for sprache in SPRACHEN:
     t = T[sprache]
     kaps = inhalt.kapitel(sprache)
-    name = f'Token-Sparer-{VERSION}-{t["datei"]}'
-    tmp = os.path.join(HIER, f'_{sprache}.html')
-    pdf = os.path.join(AUS, name + '.pdf')
+    name = os.path.basename(f'Token-Sparer-{VERSION}-{t["datei"]}')
     seiten = {}
     for _durchlauf in (1, 2):
         text = html(t, kaps, seiten)
         bilder_pruefen(text)
-        with open(tmp, 'w', encoding='utf-8') as f:
+        with open(DRUCK_HTML, 'w', encoding='utf-8') as f:
             f.write(text)
-        drucken(t, tmp, pdf)
-        seiten, anzahl = kapitelseiten(pdf, kaps)
+        drucken(t)
+        seiten, anzahl = kapitelseiten(DRUCK_PDF, kaps)
     fehlt = [titel for titel, _ in kaps if titel not in seiten]
-    os.remove(tmp)
+    os.remove(DRUCK_HTML)
+    os.replace(DRUCK_PDF, os.path.join(AUS, name + '.pdf'))
     print(f'{name}.pdf: {anzahl} Seiten' + (f', Kapitel ohne Seite: {fehlt}' if fehlt else ''))

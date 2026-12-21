@@ -1,4 +1,5 @@
-// Prints one local HTML file to PDF with headless Chrome: node pdf.mjs <in.html> <out.pdf> <printToPDF options as JSON>
+// Prints one local HTML file to PDF with headless Chrome: node pdf.mjs <in.html> <out.pdf> <file with printToPDF options as JSON>
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { launch, sleep } from './cdp.mjs';
@@ -10,7 +11,7 @@ try {
   // wait until every picture is loaded
   await page.eval(`Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))`);
   await sleep(300);
-  await page.pdf(out, JSON.parse(opts));
+  await page.pdf(out, JSON.parse(readFileSync(opts, 'utf8')));
 } finally {
   await page.close();
 }
