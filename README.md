@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/schriftzug.svg" alt="TokenspAIre" width="460"></p>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/schriftzug-dunkel.svg"><img src="docs/schriftzug-hell.svg" alt="TokenspAIre" width="460"></picture></h1>
 
 <p align="center"><b>Measure first, then save: lower the token usage of Claude Code.</b><br>Zuerst messen, dann sparen: weniger Token-Verbrauch in Claude Code.</p>
 
