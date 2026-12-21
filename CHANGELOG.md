@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.0 (2026-12-21)
+
+**Deutsch**
+
+- Neuer Name: **TokenspAIre** (bisher Token-Sparer). Neues Repository `backsAIde/tokenspaire`, Plugin `tokenspaire@tokenspaire`, Werkzeuge `mcp__plugin_tokenspaire_tokenspaire__…`. Die alte GitHub-Adresse leitet weiter.
+- Umstieg: altes Plugin `token-sparer` entfernen, `tokenspaire` installieren (Befehle in README und SETUP.md). Sicherungen und Spar-Vorgänge im bisherigen Ordner `~/.token-sparer/` werden weiter benutzt und lassen sich zurücknehmen; neue Installationen legen `~/.tokenspaire/` an.
+- Umgebungsvariablen heißen jetzt `TOKENSPAIRE_…`; die alten Namen `TOKEN_SPARER_…` gelten weiter.
+- Ein Regelblock, den eine frühere Version in die CLAUDE.md geschrieben hat, wird weiter erkannt und beim Zurücknehmen entfernt.
+- Der eigene Server wird unter altem und neuem Namen nie zum Abschalten vorgeschlagen.
+- Schriftzug mit hervorgehobenem AI in README, Handbuch und Video.
+
+**English**
+
+- New name: **TokenspAIre** (formerly Token-Sparer). New repository `backsAIde/tokenspaire`, plugin `tokenspaire@tokenspaire`, tools `mcp__plugin_tokenspaire_tokenspaire__…`. The old GitHub address redirects.
+- Moving over: remove the old plugin `token-sparer`, install `tokenspaire` (commands in README and SETUP.md). Backups and savings runs in the old folder `~/.token-sparer/` keep being used and can still be undone; new installs create `~/.tokenspaire/`.
+- Environment variables are now named `TOKENSPAIRE_…`; the old names `TOKEN_SPARER_…` still work.
+- A rule block an earlier version wrote into CLAUDE.md is still recognised and removed on undo.
+- The server itself is never proposed for switching off, under its old or new name.
+- Wordmark with highlighted AI in README, manual and video.
+
 ## 1.1.0 (2026-12-21)
 
 **Deutsch**

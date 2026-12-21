@@ -33,7 +33,7 @@ let claudePfad: string | undefined;
 // Absolute path of the claude executable, looked up from the home folder, never from the project folder.
 export function findeClaude(): string {
   if (claudePfad) return claudePfad;
-  const vorgabe = process.env.TOKEN_SPARER_CLAUDE;
+  const vorgabe = process.env.TOKENSPAIRE_CLAUDE ?? process.env.TOKEN_SPARER_CLAUDE;
   if (vorgabe && isAbsolute(vorgabe)) return (claudePfad = vorgabe);
   const suche = process.platform === "win32" ? spawnSync(WHERE, ["claude"], { cwd: homedir(), env: SICHERE_UMGEBUNG, encoding: "utf8" })
     : spawnSync(WHICH, ["claude"], { cwd: homedir(), encoding: "utf8" });

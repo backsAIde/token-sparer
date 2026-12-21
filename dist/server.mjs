@@ -36712,11 +36712,11 @@ import { createHash, randomBytes } from "node:crypto";
 
 // src/sprache.ts
 function ermitteln() {
-  const wahl = (process.env.TOKEN_SPARER_LANG ?? "").trim().toLowerCase();
+  const wahl = (process.env.TOKENSPAIRE_LANG ?? process.env.TOKEN_SPARER_LANG ?? "").trim().toLowerCase();
   if (wahl.startsWith("de")) return "de";
   if (wahl.startsWith("en")) return "en";
-  const umgebung = process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || "";
-  const gebiet = umgebung && umgebung !== "C" && umgebung !== "POSIX" ? umgebung : Intl.DateTimeFormat().resolvedOptions().locale;
+  const umgebung2 = process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || "";
+  const gebiet = umgebung2 && umgebung2 !== "C" && umgebung2 !== "POSIX" ? umgebung2 : Intl.DateTimeFormat().resolvedOptions().locale;
   return gebiet.toLowerCase().startsWith("de") ? "de" : "en";
 }
 var SPRACHE = ermitteln();
@@ -36731,12 +36731,15 @@ var zeitpunkt = (d) => d.toLocaleString(GEBIET, { dateStyle: "short", timeStyle:
 
 // src/daten.ts
 var home = homedir();
-var CLAUDE_DIR = process.env.TOKEN_SPARER_CLAUDE_DIR ?? join(home, ".claude");
-var CLAUDE_JSON = process.env.TOKEN_SPARER_CLAUDE_JSON ?? join(home, ".claude.json");
+var umgebung = (name) => process.env["TOKENSPAIRE_" + name] ?? process.env["TOKEN_SPARER_" + name];
+var CLAUDE_DIR = umgebung("CLAUDE_DIR") ?? join(home, ".claude");
+var CLAUDE_JSON = umgebung("CLAUDE_JSON") ?? join(home, ".claude.json");
 var SETTINGS = join(CLAUDE_DIR, "settings.json");
 var CLAUDE_MD = join(CLAUDE_DIR, "CLAUDE.md");
 var PROJECTS = join(CLAUDE_DIR, "projects");
-var DATA_DIR = process.env.TOKEN_SPARER_HOME ?? join(home, ".token-sparer");
+var ALTER_DATA_DIR = join(home, ".token-sparer");
+var NEUER_DATA_DIR = join(home, ".tokenspaire");
+var DATA_DIR = umgebung("HOME") ?? (existsSync(ALTER_DATA_DIR) && !existsSync(NEUER_DATA_DIR) ? ALTER_DATA_DIR : NEUER_DATA_DIR);
 var BOM = String.fromCharCode(65279);
 var VERBOTENE_SCHLUESSEL = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
 function datei(name) {
@@ -36759,7 +36762,7 @@ function warte(ms) {
 function schreibeAtomar(pfad, inhalt, vorUmbenennen) {
   const ziel = existsSync(pfad) ? realpathSync(pfad) : pfad;
   const modus = existsSync(ziel) ? statSync(ziel).mode & 511 : void 0;
-  const tmp = ziel + "." + randomBytes(4).toString("hex") + ".token-sparer.tmp";
+  const tmp = ziel + "." + randomBytes(4).toString("hex") + ".tokenspaire.tmp";
   writeFileSync(tmp, inhalt, { mode: modus ?? 384 });
   if (modus !== void 0) chmodSync(tmp, modus);
   for (let versuch = 0; ; versuch++) {
@@ -36808,7 +36811,7 @@ function mitSperre(name, fn) {
       } catch {
         continue;
       }
-      if (Date.now() > bis) throw new Error(L("Ein anderer Token-Sparer-Lauf arbeitet gerade. Bitte kurz warten und erneut versuchen. Nichts ge\xE4ndert.", "Another Token-Sparer run is busy. Please wait a moment and try again. Nothing changed."));
+      if (Date.now() > bis) throw new Error(L("Ein anderer TokenspAIre-Lauf arbeitet gerade. Bitte kurz warten und erneut versuchen. Nichts ge\xE4ndert.", "Another TokenspAIre run is busy. Please wait a moment and try again. Nothing changed."));
       warte(100);
     }
   }
@@ -37012,7 +37015,7 @@ var ARGUMENTE = ["-p", "Antworte nur mit: OK", "--output-format", "stream-json",
 var claudePfad;
 function findeClaude() {
   if (claudePfad) return claudePfad;
-  const vorgabe = process.env.TOKEN_SPARER_CLAUDE;
+  const vorgabe = process.env.TOKENSPAIRE_CLAUDE ?? process.env.TOKEN_SPARER_CLAUDE;
   if (vorgabe && isAbsolute2(vorgabe)) return claudePfad = vorgabe;
   const suche = process.platform === "win32" ? spawnSync(WHERE, ["claude"], { cwd: homedir2(), env: SICHERE_UMGEBUNG, encoding: "utf8" }) : spawnSync(WHICH, ["claude"], { cwd: homedir2(), encoding: "utf8" });
   const treffer = (suche.stdout ?? "").split(/\r?\n/).map((z2) => z2.trim()).filter((z2) => z2 && isAbsolute2(z2));
@@ -37102,7 +37105,7 @@ var SICHERUNGEN_BEHALTEN = 10;
 var MARKE_START = "<!-- token-sparer:sparregel:start -->";
 var MARKE_ENDE = "<!-- token-sparer:sparregel:ende -->";
 var SPARREGEL_DE = [
-  "## Token-Sparen (eingerichtet von Token-Sparer)",
+  "## Token-Sparen (eingerichtet von TokenspAIre)",
   "",
   "- Wechselt das Thema grundlegend, sag: \u201ENeues Thema, eine neue Sitzung mit \xDCbergabe lohnt sich\u201C und schreib auf Wunsch die \xDCbergabe.",
   "- Unabh\xE4ngige Werkzeugaufrufe immer in einem Schritt b\xFCndeln.",
@@ -37110,7 +37113,7 @@ var SPARREGEL_DE = [
   "- Bilder nur als Ausschnitt oder verkleinert einlesen."
 ];
 var SPARREGEL_EN = [
-  "## Token saving (set up by Token-Sparer)",
+  "## Token saving (set up by TokenspAIre)",
   "",
   '- When the topic changes fundamentally, say: "New topic, a new session with a handoff is worth it" and write the handoff on request.',
   "- Always bundle independent tool calls into one step.",
@@ -37310,7 +37313,9 @@ async function zuruecknehmen(id, nur) {
 }
 
 // src/auswertung.ts
-var EIGENER_NAME = "token-sparer";
+var EIGENER_NAME = "tokenspaire";
+var EIGENE_NAMEN = [EIGENER_NAME, "token-sparer"];
+var istEigener = (name) => EIGENE_NAMEN.some((n) => name === n || name.endsWith(":" + n));
 var TAG = 864e5;
 var TOKENS_JE_WERKZEUGNAME = 31;
 var aend = (a, b) => {
@@ -37339,7 +37344,7 @@ function vorschlagen(m, tage) {
   const grund = [];
   let konnektoren = [];
   if (genugVerlauf) {
-    konnektoren = m.server.filter((s) => s.status === "connected" && s.name !== EIGENER_NAME && !s.name.endsWith(":" + EIGENER_NAME) && aufrufeVonServer(p, s.name) === 0).map((s) => ({ name: s.name, werkzeuge: s.werkzeuge })).sort((a, b) => b.werkzeuge - a.werkzeuge);
+    konnektoren = m.server.filter((s) => s.status === "connected" && !istEigener(s.name) && aufrufeVonServer(p, s.name) === 0).map((s) => ({ name: s.name, werkzeuge: s.werkzeuge })).sort((a, b) => b.werkzeuge - a.werkzeuge);
   } else {
     grund.push(L(
       "F\xFCr Konnektor-Vorschl\xE4ge fehlt noch Verlauf (mindestens 10 Sitzungen \xFCber 7 Tage). Kein Konnektor wird abgeschaltet.",
@@ -37546,12 +37551,12 @@ function vorgangsListe() {
 }
 
 // src/server.ts
-var VERSION = "1.1.0";
+var VERSION = "2.0.0";
 var server = new McpServer(
   { name: EIGENER_NAME, version: VERSION },
   { instructions: L(
-    "Token-Sparer: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
-    "Token-Sparer: measures and lowers Claude Code token usage. Call its tools only when the user asks."
+    "TokenspAIre: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
+    "TokenspAIre: measures and lowers Claude Code token usage. Call its tools only when the user asks."
   ) }
 );
 var text = (t) => ({ content: [{ type: "text", text: t }] });
@@ -37630,22 +37635,22 @@ var prompt = (name, beschreibung, auftrag) => server.registerPrompt(name, { desc
 prompt(
   "analyse",
   L("Token-Verbrauch analysieren", "Analyse token usage"),
-  L("Rufe das Werkzeug analyse des Token-Sparers f\xFCr den aktuellen Ordner auf und gib das Ergebnis kurz auf Deutsch wieder.", "Call the Token-Sparer tool analyse for the current folder and summarise the result briefly.")
+  L("Rufe das Werkzeug analyse von TokenspAIre f\xFCr den aktuellen Ordner auf und gib das Ergebnis kurz auf Deutsch wieder.", "Call the TokenspAIre tool analyse for the current folder and summarise the result briefly.")
 );
 prompt(
   "sparen",
   L("Sparvorschl\xE4ge umsetzen", "Apply proposals"),
-  L("Rufe das Werkzeug analyse des Token-Sparers auf, zeig mir die Vorschl\xE4ge und setze sie nach meiner Best\xE4tigung mit dem Werkzeug sparen um.", "Call the Token-Sparer tool analyse, show me the proposals and apply them with the tool sparen after I confirm.")
+  L("Rufe das Werkzeug analyse von TokenspAIre auf, zeig mir die Vorschl\xE4ge und setze sie nach meiner Best\xE4tigung mit dem Werkzeug sparen um.", "Call the TokenspAIre tool analyse, show me the proposals and apply them with the tool sparen after I confirm.")
 );
 prompt(
   "vergleich",
   L("Vorher/nachher vergleichen", "Compare before/after"),
-  L("Rufe das Werkzeug vergleich des Token-Sparers auf und fasse das Ergebnis kurz auf Deutsch zusammen.", "Call the Token-Sparer tool vergleich and summarise the result briefly.")
+  L("Rufe das Werkzeug vergleich von TokenspAIre auf und fasse das Ergebnis kurz auf Deutsch zusammen.", "Call the TokenspAIre tool vergleich and summarise the result briefly.")
 );
 prompt(
   "rueckgaengig",
   L("Sparen zur\xFCcknehmen", "Undo savings"),
-  L("Rufe das Werkzeug rueckgaengig des Token-Sparers ohne Angaben auf, zeig mir die Vorg\xE4nge und nimm den gew\xE4hlten nach meiner Best\xE4tigung zur\xFCck.", "Call the Token-Sparer tool rueckgaengig without arguments, show me the runs and undo the chosen one after I confirm.")
+  L("Rufe das Werkzeug rueckgaengig von TokenspAIre ohne Angaben auf, zeig mir die Vorg\xE4nge und nimm den gew\xE4hlten nach meiner Best\xE4tigung zur\xFCck.", "Call the TokenspAIre tool rueckgaengig without arguments, show me the runs and undo the chosen one after I confirm.")
 );
 await server.connect(new StdioServerTransport());
 export {

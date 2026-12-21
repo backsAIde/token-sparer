@@ -1,13 +1,13 @@
 {
-  "name": "token-sparer",
-  "description": "Token-Sparer: measure and lower the token usage of Claude Code",
+  "name": "tokenspaire",
+  "description": "TokenspAIre: measure and lower the token usage of Claude Code",
   "owner": {
     "name": "Timo Kaepplinger",
     "url": "https://backsaide.de"
   },
   "plugins": [
     {
-      "name": "token-sparer",
+      "name": "tokenspaire",
       "source": "./",
       "description": "Measures and lowers the token usage of Claude Code, with inventory and undo."
     }

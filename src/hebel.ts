@@ -15,10 +15,11 @@ export type Hebel = (typeof HEBEL)[number];
 export const ZIEL_SKILL_BUDGET = 0.0025;
 export const ZIEL_ZUSAMMENFASSEN = 250000;
 const SICHERUNGEN_BEHALTEN = 10;
+// Markers keep their pre-2.0.0 text, so rules set up by earlier versions are still found and removed.
 const MARKE_START = "<!-- token-sparer:sparregel:start -->";
 const MARKE_ENDE = "<!-- token-sparer:sparregel:ende -->";
 const SPARREGEL_DE = [
-  "## Token-Sparen (eingerichtet von Token-Sparer)",
+  "## Token-Sparen (eingerichtet von TokenspAIre)",
   "",
   "- Wechselt das Thema grundlegend, sag: „Neues Thema, eine neue Sitzung mit Übergabe lohnt sich“ und schreib auf Wunsch die Übergabe.",
   "- Unabhängige Werkzeugaufrufe immer in einem Schritt bündeln.",
@@ -26,7 +27,7 @@ const SPARREGEL_DE = [
   "- Bilder nur als Ausschnitt oder verkleinert einlesen.",
 ];
 const SPARREGEL_EN = [
-  "## Token saving (set up by Token-Sparer)",
+  "## Token saving (set up by TokenspAIre)",
   "",
   "- When the topic changes fundamentally, say: \"New topic, a new session with a handoff is worth it\" and write the handoff on request.",
   "- Always bundle independent tool calls into one step.",

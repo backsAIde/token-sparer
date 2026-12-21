@@ -8,7 +8,10 @@ import { messlauf, grundlastMessen, verlauf, type Messung } from "./messen.ts";
 import { HEBEL, ZIEL_SKILL_BUDGET, ZIEL_ZUSAMMENFASSEN, anwenden, bestandsaufnahme, vorgangSpeichern, vorgaenge, sparregelVorhanden, type Hebel, type Vorgang } from "./hebel.ts";
 import { L, zahl as fmt, prozent as pct, zeitpunkt } from "./sprache.ts";
 
-export const EIGENER_NAME = "token-sparer";
+export const EIGENER_NAME = "tokenspaire";
+// Our own server under its new and its pre-2.0.0 name is never proposed for switching off.
+const EIGENE_NAMEN = [EIGENER_NAME, "token-sparer"];
+const istEigener = (name: string): boolean => EIGENE_NAMEN.some((n) => name === n || name.endsWith(":" + n));
 const TAG = 864e5;
 // Measured 21.12.2026: about 31 tokens of baseline per deferred tool name.
 const TOKENS_JE_WERKZEUGNAME = 31;
@@ -42,7 +45,7 @@ function vorschlagen(m: Messung, tage: number): Vorschlag {
   let konnektoren: { name: string; werkzeuge: number }[] = [];
   if (genugVerlauf) {
     konnektoren = m.server
-      .filter((s) => s.status === "connected" && s.name !== EIGENER_NAME && !s.name.endsWith(":" + EIGENER_NAME) && aufrufeVonServer(p, s.name) === 0)
+      .filter((s) => s.status === "connected" && !istEigener(s.name) && aufrufeVonServer(p, s.name) === 0)
       .map((s) => ({ name: s.name, werkzeuge: s.werkzeuge }))
       .sort((a, b) => b.werkzeuge - a.werkzeuge);
   } else {

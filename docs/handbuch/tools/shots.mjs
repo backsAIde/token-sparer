@@ -2,7 +2,7 @@
 // node tools/shots.mjs  ->  bilder/github-repo.png, bilder/github-install-<lang>.png
 import { launch, sleep } from './cdp.mjs';
 
-const REPO = 'https://github.com/backsAIde/token-sparer';
+const REPO = 'https://github.com/backsAIde/tokenspaire';
 const page = await launch(9500 + Math.floor(Math.random() * 300));
 try {
   await page.viewport(1280, 860, false, 1.5);

@@ -126,9 +126,9 @@ Erkenntnisse:
 - Arbeitsregel in der persönlichen CLAUDE.md: bei Themenwechsel eine neue Sitzung mit Übergabe vorschlagen, unabhängige Werkzeugaufrufe bündeln, lange Ausgaben filtern, Bilder nur als Ausschnitt.
 - **Grundlast am Ende: 58.907 statt 88.582 Tokens je Schritt (−33,5 %).** Dazu kommen die geschätzten Wirkungen von früherem Zusammenfassen und der Arbeitsregel.
 
-## 4e. Daraus entstanden: Token-Sparer
+## 4e. Daraus entstanden: TokenspAIre (bis 1.1.0 Token-Sparer)
 
-Diese Untersuchung ist jetzt der Token-Sparer: https://github.com/backsAIde/token-sparer (MIT-Lizenz, Installation als Plugin, Ausgaben auf Deutsch und Englisch, Handbuch als PDF am Release).
+Diese Untersuchung ist jetzt TokenspAIre (bis 1.1.0 Token-Sparer): https://github.com/backsAIde/tokenspaire (MIT-Lizenz, Installation als Plugin, Ausgaben auf Deutsch und Englisch, Handbuch als PDF am Release).
 
 ## 5. Idee: ein Spar-Werkzeug per MCP
 

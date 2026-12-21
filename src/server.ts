@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Token-Sparer MCP server (stdio, local only): analyse, save, undo and compare Claude Code token usage.
+// TokenspAIre MCP server (stdio, local only): analyse, save, undo and compare Claude Code token usage.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -9,12 +9,12 @@ import { HEBEL, zuruecknehmen, vorgaenge, bekannteOrdner, type Hebel } from "./h
 import { projektOrdner } from "./daten.ts";
 import { L, zahl, zeitpunkt } from "./sprache.ts";
 
-export const VERSION = "1.1.0";
+export const VERSION = "2.0.0";
 const server = new McpServer(
   { name: EIGENER_NAME, version: VERSION },
   { instructions: L(
-    "Token-Sparer: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
-    "Token-Sparer: measures and lowers Claude Code token usage. Call its tools only when the user asks.",
+    "TokenspAIre: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
+    "TokenspAIre: measures and lowers Claude Code token usage. Call its tools only when the user asks.",
   ) },
 );
 
@@ -99,12 +99,12 @@ const prompt = (name: string, beschreibung: string, auftrag: string) =>
     messages: [{ role: "user" as const, content: { type: "text" as const, text: auftrag } }],
   }));
 prompt("analyse", L("Token-Verbrauch analysieren", "Analyse token usage"),
-  L("Rufe das Werkzeug analyse des Token-Sparers für den aktuellen Ordner auf und gib das Ergebnis kurz auf Deutsch wieder.", "Call the Token-Sparer tool analyse for the current folder and summarise the result briefly."));
+  L("Rufe das Werkzeug analyse von TokenspAIre für den aktuellen Ordner auf und gib das Ergebnis kurz auf Deutsch wieder.", "Call the TokenspAIre tool analyse for the current folder and summarise the result briefly."));
 prompt("sparen", L("Sparvorschläge umsetzen", "Apply proposals"),
-  L("Rufe das Werkzeug analyse des Token-Sparers auf, zeig mir die Vorschläge und setze sie nach meiner Bestätigung mit dem Werkzeug sparen um.", "Call the Token-Sparer tool analyse, show me the proposals and apply them with the tool sparen after I confirm."));
+  L("Rufe das Werkzeug analyse von TokenspAIre auf, zeig mir die Vorschläge und setze sie nach meiner Bestätigung mit dem Werkzeug sparen um.", "Call the TokenspAIre tool analyse, show me the proposals and apply them with the tool sparen after I confirm."));
 prompt("vergleich", L("Vorher/nachher vergleichen", "Compare before/after"),
-  L("Rufe das Werkzeug vergleich des Token-Sparers auf und fasse das Ergebnis kurz auf Deutsch zusammen.", "Call the Token-Sparer tool vergleich and summarise the result briefly."));
+  L("Rufe das Werkzeug vergleich von TokenspAIre auf und fasse das Ergebnis kurz auf Deutsch zusammen.", "Call the TokenspAIre tool vergleich and summarise the result briefly."));
 prompt("rueckgaengig", L("Sparen zurücknehmen", "Undo savings"),
-  L("Rufe das Werkzeug rueckgaengig des Token-Sparers ohne Angaben auf, zeig mir die Vorgänge und nimm den gewählten nach meiner Bestätigung zurück.", "Call the Token-Sparer tool rueckgaengig without arguments, show me the runs and undo the chosen one after I confirm."));
+  L("Rufe das Werkzeug rueckgaengig von TokenspAIre ohne Angaben auf, zeig mir die Vorgänge und nimm den gewählten nach meiner Bestätigung zurück.", "Call the TokenspAIre tool rueckgaengig without arguments, show me the runs and undo the chosen one after I confirm."));
 
 await server.connect(new StdioServerTransport());

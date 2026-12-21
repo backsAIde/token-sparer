@@ -1,4 +1,5 @@
-// Paths and small file helpers. All state of Token-Sparer lives in ~/.token-sparer.
+// Paths and small file helpers. All state of TokenspAIre lives in ~/.tokenspaire
+// (or in ~/.token-sparer for installs from before the rename, see DATA_DIR).
 // Test runs can redirect every path through environment variables.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, realpathSync, statSync, chmodSync, unlinkSync, openSync, closeSync } from "node:fs";
 import { join, resolve, isAbsolute, parse } from "node:path";
@@ -7,12 +8,17 @@ import { createHash, randomBytes } from "node:crypto";
 import { L, zeitpunkt } from "./sprache.ts";
 
 const home = homedir();
-export const CLAUDE_DIR = process.env.TOKEN_SPARER_CLAUDE_DIR ?? join(home, ".claude");
-export const CLAUDE_JSON = process.env.TOKEN_SPARER_CLAUDE_JSON ?? join(home, ".claude.json");
+// New variable name first, the pre-2.0.0 name still works.
+export const umgebung = (name: string): string | undefined => process.env["TOKENSPAIRE_" + name] ?? process.env["TOKEN_SPARER_" + name];
+export const CLAUDE_DIR = umgebung("CLAUDE_DIR") ?? join(home, ".claude");
+export const CLAUDE_JSON = umgebung("CLAUDE_JSON") ?? join(home, ".claude.json");
 export const SETTINGS = join(CLAUDE_DIR, "settings.json");
 export const CLAUDE_MD = join(CLAUDE_DIR, "CLAUDE.md");
 export const PROJECTS = join(CLAUDE_DIR, "projects");
-export const DATA_DIR = process.env.TOKEN_SPARER_HOME ?? join(home, ".token-sparer");
+const ALTER_DATA_DIR = join(home, ".token-sparer");
+const NEUER_DATA_DIR = join(home, ".tokenspaire");
+// Installs from before the rename keep their folder, so earlier backups and runs stay undoable.
+export const DATA_DIR = umgebung("HOME") ?? (existsSync(ALTER_DATA_DIR) && !existsSync(NEUER_DATA_DIR) ? ALTER_DATA_DIR : NEUER_DATA_DIR);
 
 const BOM = String.fromCharCode(0xfeff);
 const VERBOTENE_SCHLUESSEL = new Set(["__proto__", "constructor", "prototype"]);
@@ -39,7 +45,7 @@ export function warte(ms: number): void {
 export function schreibeAtomar(pfad: string, inhalt: string, vorUmbenennen?: () => boolean): boolean {
   const ziel = existsSync(pfad) ? realpathSync(pfad) : pfad;
   const modus = existsSync(ziel) ? statSync(ziel).mode & 0o777 : undefined;
-  const tmp = ziel + "." + randomBytes(4).toString("hex") + ".token-sparer.tmp";
+  const tmp = ziel + "." + randomBytes(4).toString("hex") + ".tokenspaire.tmp";
   writeFileSync(tmp, inhalt, { mode: modus ?? 0o600 });
   if (modus !== undefined) chmodSync(tmp, modus);
   for (let versuch = 0; ; versuch++) {
@@ -76,7 +82,7 @@ export function mitSperre<T>(name: string, fn: () => T): T {
     try { fd = openSync(sperre, "wx", 0o600); } catch (e) {
       if ((e as { code?: string }).code !== "EEXIST") throw e;
       try { if (Date.now() - statSync(sperre).mtimeMs > 30000) { unlinkSync(sperre); continue; } } catch { continue; }
-      if (Date.now() > bis) throw new Error(L("Ein anderer Token-Sparer-Lauf arbeitet gerade. Bitte kurz warten und erneut versuchen. Nichts geändert.", "Another Token-Sparer run is busy. Please wait a moment and try again. Nothing changed."));
+      if (Date.now() > bis) throw new Error(L("Ein anderer TokenspAIre-Lauf arbeitet gerade. Bitte kurz warten und erneut versuchen. Nichts geändert.", "Another TokenspAIre run is busy. Please wait a moment and try again. Nothing changed."));
       warte(100);
     }
   }

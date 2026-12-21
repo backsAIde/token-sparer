@@ -1,10 +1,14 @@
-# Token-Sparer
+<p align="center"><img src="docs/schriftzug.svg" alt="TokenspAIre" width="460"></p>
+
+<p align="center"><b>Measure first, then save: lower the token usage of Claude Code.</b><br>Zuerst messen, dann sparen: weniger Token-Verbrauch in Claude Code.</p>
 
 **Deutsch** · [English](#english)
 
 Ein MCP-Server für Claude Code. Er misst, wofür Tokens draufgehen, setzt Sparhebel um und vergleicht den Verbrauch vorher und nachher. Gelöscht wird nichts. Vor jeder Änderung macht er eine Bestandsaufnahme, und alles lässt sich zurücknehmen.
 
 Gemessen am eigenen Arbeitsplatz (Dezember 2026): Die Grundlast sank von **88.582 auf 58.964 Tokens je Schritt (−33 %)**. Hintergrund und alle Messungen stehen in `docs/ERGEBNISSE.md`.
+
+Der Name: „spare“ heißt auf Englisch einsparen, und das AI steht für die KI, die weniger verbrauchen soll. Bis Version 1.1.0 hieß das Projekt Token-Sparer.
 
 ## Was er kann
 
@@ -17,7 +21,7 @@ Gemessen am eigenen Arbeitsplatz (Dezember 2026): Die Grundlast sank von **88.58
 | `stichtag` | Setzt den Vergleichspunkt auf jetzt, z. B. nach eigenen Umstellungen. |
 | `grundlast` | Misst die Grundlast per kurzem Testlauf und speichert sie im Verlauf. |
 
-Schrägstrich-Befehle: `/mcp__token-sparer__analyse`, `…__sparen`, `…__vergleich`, `…__rueckgaengig`. Man kann auch einfach schreiben: „mach einen Token-Vergleich“.
+Schrägstrich-Befehle: `/mcp__tokenspaire__analyse`, `…__sparen`, `…__vergleich`, `…__rueckgaengig`. Man kann auch einfach schreiben: „mach einen Token-Vergleich“.
 
 ## Die Sparhebel
 
@@ -32,10 +36,10 @@ Strengere eigene Werte werden nie gelockert.
 
 - Läuft nur lokal (stdio), ohne Netzwerk und ohne Telemetrie.
 - Aus den Sitzungsprotokollen liest er nur Verbrauchszahlen, Zeitstempel und Werkzeugnamen, nie Inhalte.
-- Er ändert nur die oben genannten Einträge. Sicherungen bleiben lokal in `~/.token-sparer/sicherungen/`; die Einstellungsdateien können Zugangsschlüssel enthalten, darum wird ihr Inhalt nie ausgegeben.
+- Er ändert nur die oben genannten Einträge. Sicherungen bleiben lokal in `~/.tokenspaire/sicherungen/`; die Einstellungsdateien können Zugangsschlüssel enthalten, darum wird ihr Inhalt nie ausgegeben.
 - Zurücknehmen setzt nur die protokollierten Werte zurück. Was der Nutzer später selbst geändert hat, bleibt unberührt.
 - Jede Grundlast-Messung (`analyse`, `sparen`, `grundlast`) ist ein echter kurzer Claude-Code-Aufruf: Er verbraucht etwa so viele Tokens wie die Grundlast (rund 60.000) und schickt dasselbe an Anthropic wie jede normale Sitzung (Systemanweisungen samt CLAUDE.md, die Nachricht „Antworte nur mit: OK“). `vergleich`, `stichtag` und `rueckgaengig` laufen komplett lokal.
-- Token-Sparer ist ein unabhängiges Projekt und steht in keiner Verbindung zu Anthropic. „Claude“ und „Claude Code“ sind Namen von Anthropic und werden hier nur beschreibend verwendet.
+- TokenspAIre ist ein unabhängiges Projekt und steht in keiner Verbindung zu Anthropic. „Claude“ und „Claude Code“ sind Namen von Anthropic und werden hier nur beschreibend verwendet.
 
 ## Installation
 
@@ -44,26 +48,35 @@ Voraussetzungen: Claude Code 2.1.271 oder neuer, Node.js 20 oder neuer.
 **Als Plugin (empfohlen), zwei Befehle im Terminal:**
 
 ```
-claude plugin marketplace add backsAIde/token-sparer
-claude plugin install token-sparer@token-sparer
+claude plugin marketplace add backsAIde/tokenspaire
+claude plugin install tokenspaire@tokenspaire
 ```
 
-Oder in Claude Code: `/plugin install token-sparer --marketplace backsAIde/token-sparer`. Danach eine neue Sitzung starten und einfach schreiben: „Token-Sparer: analyse“. Als Befehl: `/` tippen und „analyse“ eingeben, Claude Code schlägt ihn vor (`/mcp__plugin_token-sparer_token-sparer__analyse`, bei Installation von Hand `/mcp__token-sparer__analyse`).
+Oder in Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspaire`. Danach eine neue Sitzung starten und einfach schreiben: „TokenspAIre: analyse“. Als Befehl: `/` tippen und „analyse“ eingeben, Claude Code schlägt ihn vor (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, bei Installation von Hand `/mcp__tokenspaire__analyse`).
 
-**Von Claude einrichten lassen:** In Claude Code schreiben: „Richte den Token-Sparer nach https://github.com/backsAIde/token-sparer/blob/main/SETUP.md ein.“ Die [SETUP.md](SETUP.md) ist eine Schritt-für-Schritt-Anleitung, der Claude selbst folgt, mit Prüfung am Ende.
+**Von Claude einrichten lassen:** In Claude Code schreiben: „Richte TokenspAIre nach https://github.com/backsAIde/tokenspaire/blob/main/SETUP.md ein.“ Die [SETUP.md](SETUP.md) ist eine Schritt-für-Schritt-Anleitung, der Claude selbst folgt, mit Prüfung am Ende.
 
 **Von Hand:**
 
 ```
-git clone https://github.com/backsAIde/token-sparer.git Token-Sparer
-claude mcp add --scope user token-sparer -- node /pfad/zu/Token-Sparer/dist/server.mjs
+git clone https://github.com/backsAIde/tokenspaire.git TokenspAIre
+claude mcp add --scope user tokenspaire -- node /pfad/zu/TokenspAIre/dist/server.mjs
 ```
 
-Sprache: Die Ausgaben sind Deutsch oder Englisch und folgen dem System. Fest einstellen mit der Plugin-Einstellung „Language / Sprache“ (`/plugin configure token-sparer@token-sparer`) oder der Umgebungsvariable `TOKEN_SPARER_LANG=de` bzw. `en`.
+**Umstieg von Token-Sparer (bis 1.1.0):** Altes Plugin entfernen, neues installieren. Sicherungen und Spar-Vorgänge bleiben erhalten und lassen sich weiter zurücknehmen, TokenspAIre liest sie aus dem bisherigen Ordner `~/.token-sparer/`.
 
-Handbuch (PDF, Deutsch und Englisch, mit Bildern): bei jedem [Release](https://github.com/backsAIde/token-sparer/releases) angehängt.
+```
+claude plugin uninstall token-sparer@token-sparer
+claude plugin marketplace remove token-sparer
+claude plugin marketplace add backsAIde/tokenspaire
+claude plugin install tokenspaire@tokenspaire
+```
 
-Entfernen: Erst `rueckgaengig` für alle Vorgänge, dann `claude plugin uninstall token-sparer@token-sparer` (bzw. `claude mcp remove --scope user token-sparer`). Die Daten liegen in `~/.token-sparer/`.
+Sprache: Die Ausgaben sind Deutsch oder Englisch und folgen dem System. Fest einstellen mit der Plugin-Einstellung „Language / Sprache“ (`/plugin configure tokenspaire@tokenspaire`) oder der Umgebungsvariable `TOKENSPAIRE_LANG=de` bzw. `en` (der alte Name `TOKEN_SPARER_LANG` gilt weiter).
+
+Handbuch (PDF, Deutsch und Englisch, mit Bildern): bei jedem [Release](https://github.com/backsAIde/tokenspaire/releases) angehängt.
+
+Entfernen: Erst `rueckgaengig` für alle Vorgänge, dann `claude plugin uninstall tokenspaire@tokenspaire` (bzw. `claude mcp remove --scope user tokenspaire`). Die Daten liegen in `~/.tokenspaire/` (bei Umstieg von Token-Sparer weiter in `~/.token-sparer/`).
 
 ## Kosteneinheiten
 
@@ -83,9 +96,11 @@ MIT, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und weitergebbar, auch
 
 ## English
 
-An MCP server for Claude Code. It measures where tokens go, applies savings levers and compares usage before and after. Nothing is deleted. It takes an inventory before every change, and everything can be undone.
+TokenspAIre is a token saver for Claude Code: an MCP server that measures where tokens go, reduces the baseline context, applies savings levers and compares usage before and after. Nothing is deleted. It takes an inventory before every change, and everything can be undone.
 
 Measured on the author's machine (December 2026): baseline dropped from **88,582 to 58,964 tokens per step (−33 %)**.
+
+The name: to *spare* tokens, with the *AI* that should use fewer of them. Up to version 1.1.0 the project was called Token-Sparer ("Sparer" is German for saver).
 
 Tools:
 - `analyse`: exact baseline, never-used connectors, proposals. Read-only.
@@ -110,21 +125,30 @@ Requirements: Claude Code 2.1.271 or newer, Node.js 20 or newer.
 Install as a plugin (recommended):
 
 ```
-claude plugin marketplace add backsAIde/token-sparer
-claude plugin install token-sparer@token-sparer
+claude plugin marketplace add backsAIde/tokenspaire
+claude plugin install tokenspaire@tokenspaire
 ```
 
-Or inside Claude Code: `/plugin install token-sparer --marketplace backsAIde/token-sparer`. Then start a new session and just write "Token-Sparer: analyse". As a command: type `/` and "analyse", Claude Code suggests it (`/mcp__plugin_token-sparer_token-sparer__analyse`, or `/mcp__token-sparer__analyse` for a manual install).
+Or inside Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspaire`. Then start a new session and just write "TokenspAIre: analyse". As a command: type `/` and "analyse", Claude Code suggests it (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, or `/mcp__tokenspaire__analyse` for a manual install).
 
-Let Claude set it up: tell Claude Code "Set up Token-Sparer following https://github.com/backsAIde/token-sparer/blob/main/SETUP.md". [SETUP.md](SETUP.md) is a step-by-step guide Claude follows on its own, with a check at the end.
+Let Claude set it up: tell Claude Code "Set up TokenspAIre following https://github.com/backsAIde/tokenspaire/blob/main/SETUP.md". [SETUP.md](SETUP.md) is a step-by-step guide Claude follows on its own, with a check at the end.
 
-By hand: `git clone https://github.com/backsAIde/token-sparer.git Token-Sparer`, then `claude mcp add --scope user token-sparer -- node /path/to/Token-Sparer/dist/server.mjs`.
+By hand: `git clone https://github.com/backsAIde/tokenspaire.git TokenspAIre`, then `claude mcp add --scope user tokenspaire -- node /path/to/TokenspAIre/dist/server.mjs`.
 
-Language: output is German or English and follows the system. Set it with the plugin option "Language / Sprache" or `TOKEN_SPARER_LANG=en` / `de`. Tool and lever names stay German (`sparen` = save, `rueckgaengig` = undo, `vergleich` = compare, `grundlast` = baseline).
+Moving from Token-Sparer (up to 1.1.0): remove the old plugin, install the new one. Backups and savings runs are kept and can still be undone; TokenspAIre reads them from the old folder `~/.token-sparer/`.
 
-Manual (PDF, English and German, with pictures): attached to every [release](https://github.com/backsAIde/token-sparer/releases).
+```
+claude plugin uninstall token-sparer@token-sparer
+claude plugin marketplace remove token-sparer
+claude plugin marketplace add backsAIde/tokenspaire
+claude plugin install tokenspaire@tokenspaire
+```
 
-Uninstall: first `rueckgaengig` for every run, then `claude plugin uninstall token-sparer@token-sparer` (or `claude mcp remove --scope user token-sparer`). Data lives in `~/.token-sparer/`.
+Language: output is German or English and follows the system. Set it with the plugin option "Language / Sprache" or `TOKENSPAIRE_LANG=en` / `de` (the old name `TOKEN_SPARER_LANG` still works). Tool and lever names stay German (`sparen` = save, `rueckgaengig` = undo, `vergleich` = compare, `grundlast` = baseline).
+
+Manual (PDF, English and German, with pictures): attached to every [release](https://github.com/backsAIde/tokenspaire/releases).
+
+Uninstall: first `rueckgaengig` for every run, then `claude plugin uninstall tokenspaire@tokenspaire` (or `claude mcp remove --scope user tokenspaire`). Data lives in `~/.tokenspaire/` (or in `~/.token-sparer/` after moving from Token-Sparer).
 
 Checked with its own tests on Windows, macOS and Linux (GitHub Actions), a Codex review and SonarCloud (quality gate passed). Changes: [CHANGELOG.md](CHANGELOG.md).
 

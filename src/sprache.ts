@@ -1,8 +1,8 @@
-// Output language: TOKEN_SPARER_LANG (de/en/auto), else the system locale; German systems get German, all others English.
+// Output language: TOKENSPAIRE_LANG (old name TOKEN_SPARER_LANG; de/en/auto), else the system locale; German systems get German, all others English.
 export type Sprache = "de" | "en";
 
 function ermitteln(): Sprache {
-  const wahl = (process.env.TOKEN_SPARER_LANG ?? "").trim().toLowerCase();
+  const wahl = (process.env.TOKENSPAIRE_LANG ?? process.env.TOKEN_SPARER_LANG ?? "").trim().toLowerCase();
   if (wahl.startsWith("de")) return "de";
   if (wahl.startsWith("en")) return "en";
   const umgebung = process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || "";

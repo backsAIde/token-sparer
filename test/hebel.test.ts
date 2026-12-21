@@ -5,13 +5,13 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdi
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const basis = mkdtempSync(join(tmpdir(), "token-sparer-test-"));
+const basis = mkdtempSync(join(tmpdir(), "tokenspaire-test-"));
 const claudeDir = join(basis, ".claude");
 mkdirSync(join(claudeDir, "skills", "beispiel"), { recursive: true });
-process.env.TOKEN_SPARER_CLAUDE_DIR = claudeDir;
-process.env.TOKEN_SPARER_CLAUDE_JSON = join(basis, ".claude.json");
-process.env.TOKEN_SPARER_HOME = join(basis, ".token-sparer");
-process.env.TOKEN_SPARER_LANG = "de";
+process.env.TOKENSPAIRE_CLAUDE_DIR = claudeDir;
+process.env.TOKENSPAIRE_CLAUDE_JSON = join(basis, ".claude.json");
+process.env.TOKENSPAIRE_HOME = join(basis, ".tokenspaire");
+process.env.TOKENSPAIRE_LANG = "de";
 
 const settings = join(claudeDir, "settings.json");
 const claudeMd = join(claudeDir, "CLAUDE.md");
@@ -138,7 +138,7 @@ test("ungültiges JSON: kein Bruchstück im Fehlertext; Byte-Order-Mark wird gel
 test("es bleiben höchstens 10 Sicherungen", () => {
   ausgangslage();
   for (let i = 0; i < 12; i++) hebel.bestandsaufnahme("z-" + String(i).padStart(2, "0"));
-  assert.ok(readdirSync(join(basis, ".token-sparer", "sicherungen")).length <= 10);
+  assert.ok(readdirSync(join(basis, ".tokenspaire", "sicherungen")).length <= 10);
 });
 
 test("fremde Änderung zwischen Lesen und Schreiben wird nicht überschrieben", () => {
@@ -163,7 +163,7 @@ test("zwei gleichzeitige Läufe verlieren keine Protokolleinträge", async () =>
 
 test("verwaiste Sperre wird übernommen", async () => {
   const { utimesSync } = await import("node:fs");
-  const sperre = join(basis, ".token-sparer", "protokoll.lock");
+  const sperre = join(basis, ".tokenspaire", "protokoll.lock");
   writeFileSync(sperre, "");
   const alt = new Date(Date.now() - 60000);
   utimesSync(sperre, alt, alt);

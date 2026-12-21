@@ -1,4 +1,4 @@
-# Builds the Token-Sparer handbook as PDF (German and English), same layout rules as the backsAIde handbooks:
+# Builds the TokenspAIre handbook as PDF (German and English), same layout rules as the backsAIde handbooks:
 # A4, title page with version line, table of contents with page numbers (second pass via pymupdf), footer.
 # Usage: python docs/handbuch/build.py [de|en|beide]   (output: docs/handbuch/pdf/)
 import base64
@@ -85,6 +85,7 @@ dl.faq dd { margin: 1pt 0 4pt 14pt; }
 .titel { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 12mm 5mm 5mm; }
 .titel .logo { width: 40mm; height: auto; display: block; }
 .titel .name { font-size: 30pt; font-weight: 700; color: #1f3d8a; margin-top: 8mm; }
+.titel .name .ai { display: inline-block; font-weight: 800; background: linear-gradient(135deg, #6e56cf, #3e63dd); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
 .titel .ver { font-size: 9.5pt; color: #666; margin-top: 4pt; }
 .titel .art { font-size: 26pt; font-weight: 700; margin-top: 12mm; color: #1d2433; }
 .titel .unter { font-size: 13pt; color: #444; margin-top: 6pt; max-width: 150mm; }
@@ -97,14 +98,14 @@ dl.faq dd { margin: 1pt 0 4pt 14pt; }
 """
 
 FOOT = ('<div style="font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#666;width:100%;padding:0 17mm;display:flex;justify-content:space-between;">'
-        '<span>{copy} · Token-Sparer {ver} · {hb}</span><span>{seite} <span class="pageNumber"></span> {von} <span class="totalPages"></span></span></div>')
+        '<span>{copy} · TokenspAIre {ver} · {hb}</span><span>{seite} <span class="pageNumber"></span> {von} <span class="totalPages"></span></span></div>')
 
 
 def html(t, kaps, seiten):
-    teile = [f'<!doctype html><html lang="{t["html"]}"><head><meta charset="utf-8"><title>Token-Sparer {VERSION} {t["hb"]}</title><style>{CSS}</style></head><body>']
-    teile.append(f'''<section class="titel"><div><img class="logo" src="{LOGO}" alt="Logo"><div class="name">Token-Sparer</div>
+    teile = [f'<!doctype html><html lang="{t["html"]}"><head><meta charset="utf-8"><title>TokenspAIre {VERSION} {t["hb"]}</title><style>{CSS}</style></head><body>']
+    teile.append(f'''<section class="titel"><div><img class="logo" src="{LOGO}" alt="Logo"><div class="name">Tokensp<span class="ai">AI</span>re</div>
       <div class="ver">{t["ver"]} {VERSION}</div><div class="art">{t["hb"]}</div><div class="unter">{t["unter"]}</div><div class="frei">{t["frei"]}</div></div>
-      <div class="info">{t["stand"]} {STAND}<br>© 2026 Timo Kaepplinger<br>{t["recht"]}<br>{t["kontakt"]}: info@backsaide.de · github.com/backsaide/token-sparer</div></section>''')
+      <div class="info">{t["stand"]} {STAND}<br>© 2026 Timo Kaepplinger<br>{t["recht"]}<br>{t["kontakt"]}: info@backsaide.de · github.com/backsaide/tokenspaire</div></section>''')
     zeilen = ''.join(f'<tr><td class="nr">{"" if i == 0 else i}</td><td>{titel}</td><td class="s">{seiten.get(titel, "")}</td></tr>'
                      for i, (titel, _) in enumerate(kaps))
     teile.append(f'<section class="toc"><h1>{t["inhalt"]}</h1><table>{zeilen}</table></section>')
@@ -162,7 +163,7 @@ def kapitelseiten(pdf_datei, kaps):
 for sprache in SPRACHEN:
     t = T[sprache]
     kaps = inhalt.kapitel(sprache)
-    name = os.path.basename(f'Token-Sparer-{VERSION}-{t["datei"]}')
+    name = os.path.basename(f'TokenspAIre-{VERSION}-{t["datei"]}')
     seiten = {}
     for _durchlauf in (1, 2):
         text = html(t, kaps, seiten)
