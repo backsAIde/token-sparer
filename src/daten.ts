@@ -101,15 +101,24 @@ export function sichererSchluessel(k: string): boolean {
 // Turns a folder input into the exact key Claude Code uses in ~/.claude.json (projects).
 // Only absolute, existing, non-root folders that Claude Code already knows are accepted:
 // measurement runs Claude Code in that folder, and unknown folders may carry untrusted hooks.
+// Removes trailing slashes and backslashes (a loop instead of a regex, no backtracking).
+export function ohneSchraegstrichAmEnde(s: string): string {
+  let ende = s.length;
+  while (ende > 0 && (s[ende - 1] === "/" || s[ende - 1] === "\\")) ende--;
+  return s.slice(0, ende);
+}
+
+// The input is only compared as a string with the folders Claude Code already knows; the file
+// system is touched only with the matching known key, never with the raw input.
 export function projektOrdner(eingabe: string, bekannteSchluessel: string[]): string {
-  if (!isAbsolute(eingabe)) throw new Error("Bitte einen vollständigen Ordnerpfad angeben: " + eingabe);
-  let echt: string;
-  try { echt = realpathSync.native(resolve(eingabe)); } catch { throw new Error("Ordner nicht gefunden: " + eingabe); }
-  if (!statSync(echt).isDirectory()) throw new Error("Kein Ordner: " + eingabe);
-  if (parse(echt).root === echt || echt.replace(/[\\/]+$/, "") === parse(echt).root.replace(/[\\/]+$/, "")) throw new Error("Ein Laufwerks- oder Wurzelordner wird nicht unterstützt.");
-  const schluessel = echt.replace(/\\/g, "/").replace(/\/+$/, "");
+  if (!isAbsolute(eingabe)) throw new Error("Bitte einen vollständigen Ordnerpfad angeben.");
+  const schluessel = ohneSchraegstrichAmEnde(resolve(eingabe).replaceAll("\\", "/"));
   const windows = process.platform === "win32";
   const treffer = bekannteSchluessel.find((k) => (windows ? k.toLowerCase() === schluessel.toLowerCase() : k === schluessel));
-  if (!treffer || !sichererSchluessel(treffer)) throw new Error("Diesen Ordner kennt Claude Code noch nicht. Bitte erst einmal eine Claude-Code-Sitzung darin öffnen: " + eingabe);
+  if (!treffer || !sichererSchluessel(treffer)) throw new Error("Diesen Ordner kennt Claude Code noch nicht. Bitte erst einmal eine Claude-Code-Sitzung darin öffnen.");
+  let echt: string;
+  try { echt = realpathSync.native(treffer); } catch { throw new Error("Ordner nicht gefunden."); }
+  if (!statSync(echt).isDirectory()) throw new Error("Kein Ordner.");
+  if (ohneSchraegstrichAmEnde(echt) === ohneSchraegstrichAmEnde(parse(echt).root)) throw new Error("Ein Laufwerks- oder Wurzelordner wird nicht unterstützt.");
   return treffer;
 }

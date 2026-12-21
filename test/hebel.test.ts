@@ -106,11 +106,22 @@ test("Sparregel nicht doppelt, eigene Regel wird erkannt, Handänderung sauber e
 test("Ordnerprüfung: nur bekannte, absolute Ordner; Schreibweise wie in Claude Code", () => {
   ausgangslage();
   const bekannt = hebel.bekannteOrdner();
-  assert.equal(daten.projektOrdner(projektDir, bekannt), ORDNER);
-  if (process.platform === "win32") assert.equal(daten.projektOrdner(projektDir.toUpperCase(), bekannt), ORDNER, "Groß-/Kleinschreibung egal");
+  assert.equal(daten.projektOrdner(ORDNER, bekannt), ORDNER);
+  assert.equal(daten.projektOrdner(ORDNER + "/", bekannt), ORDNER, "Schrägstrich am Ende egal");
+  if (process.platform === "win32") {
+    assert.equal(daten.projektOrdner(ORDNER.replaceAll("/", "\\").toUpperCase(), bekannt), ORDNER, "Groß-/Kleinschreibung und Backslash egal");
+  }
   assert.throws(() => daten.projektOrdner(".", bekannt), /vollständigen Ordnerpfad/);
   assert.throws(() => daten.projektOrdner(basis, bekannt), /kennt Claude Code noch nicht/);
-  assert.throws(() => daten.projektOrdner(join(basis, "gibtsnicht"), bekannt), /nicht gefunden/);
+  assert.throws(() => daten.projektOrdner(ORDNER + "/../Projekt/../..", bekannt), /kennt Claude Code noch nicht/);
+  assert.throws(() => daten.projektOrdner(ORDNER, [...bekannt, ORDNER + "-weg"].filter((k) => k !== ORDNER)), /kennt Claude Code noch nicht/);
+  assert.throws(() => daten.projektOrdner(ORDNER + "-weg", [ORDNER + "-weg"]), /nicht gefunden/);
+  writeFileSync(claudeMd, "# Regeln\n\n- **Token-Sparen (seit heute):** kurz.\n");
+  assert.equal(hebel.sparregelVorhanden(), true, "eigene Regel als Listenpunkt erkannt");
+  writeFileSync(claudeMd, "# Regeln\n\n### Token-Sparen\n");
+  assert.equal(hebel.sparregelVorhanden(), true, "eigene Regel als Überschrift erkannt");
+  writeFileSync(claudeMd, "# Regeln\n\nWir wollen Token-Sparen lernen.\n");
+  assert.equal(hebel.sparregelVorhanden(), false, "Fließtext zählt nicht");
   assert.equal(daten.sichererSchluessel("__proto__"), false);
 });
 

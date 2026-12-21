@@ -70,8 +70,23 @@ export function vorgangSpeichern(v: Vorgang): void {
 export function sparregelVorhanden(): boolean {
   if (!existsSync(CLAUDE_MD)) return false;
   const t = readFileSync(CLAUDE_MD, "utf8");
-  return t.includes(MARKE_START) || /^\s*(#+\s*|[-*]\s*\*\*)token-sparen/im.test(t);
+  return t.includes(MARKE_START) || t.split("\n").some(istSparregelZeile);
 }
+
+// "## Token-Sparen" heading or "- **Token-Sparen" list label (plain string checks, no regex).
+function istSparregelZeile(zeile: string): boolean {
+  let z = zeile.trimStart().toLowerCase();
+  if (z.startsWith("#")) {
+    while (z.startsWith("#")) z = z.slice(1);
+  } else if (z.startsWith("-") || z.startsWith("*")) {
+    z = z.slice(1).trimStart();
+    if (!z.startsWith("**")) return false;
+    z = z.slice(2);
+  } else return false;
+  return z.trimStart().startsWith("token-sparen");
+}
+
+const alphabetisch = (a: string, b: string): number => a.localeCompare(b);
 
 // Inventory: checksums and backup copies of every file that may change, plus a list of
 // skills, MCP servers and plugins. Throws (nothing changed yet) if the inventory is incomplete.
@@ -93,14 +108,15 @@ export function bestandsaufnahme(id: string): { ordner: string; pruefsummen: Rec
   const bestand = {
     datum: jetztLokal(),
     pruefsummen,
-    skills: existsSync(skillsDir) ? readdirSync(skillsDir).sort() : [],
-    mcpServer: Object.keys((cj.mcpServers as Record<string, unknown> | undefined) ?? {}).sort(),
+    skills: existsSync(skillsDir) ? readdirSync(skillsDir).sort(alphabetisch) : [],
+    mcpServer: Object.keys((cj.mcpServers as Record<string, unknown> | undefined) ?? {}).sort(alphabetisch),
     abgeschalteteServerJeOrdner: Object.fromEntries(Object.entries(cj.projects ?? {}).map(([k, v]) => [k, v.disabledMcpServers ?? []])),
     plugins: einst.enabledPlugins ?? {},
   };
   schreibeAtomar(join(ziel, "bestand.json"), JSON.stringify(bestand, null, 2));
   // Backups contain secrets from the config files: keep only the newest ones.
-  const alle = readdirSync(wurzel).sort();
+  // Backup ids are ISO timestamps: plain code-unit order is chronological.
+  const alle = readdirSync(wurzel).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   for (const alt of alle.slice(0, Math.max(0, alle.length - SICHERUNGEN_BEHALTEN))) rmSync(join(wurzel, alt), { recursive: true, force: true });
   return { ordner: ziel, pruefsummen };
 }

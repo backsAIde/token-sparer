@@ -2,7 +2,8 @@
 // Reads the start event (connected servers, tool names) and the exact usage of the reply.
 import { spawn, spawnSync } from "node:child_process";
 import { homedir } from "node:os";
-import { isAbsolute } from "node:path";
+import { isAbsolute, join } from "node:path";
+import { existsSync } from "node:fs";
 import { datei, leseJson, schreibeAtomar, jetztLokal } from "./daten.ts";
 import { werkzeugPraefix } from "./protokolle.ts";
 
@@ -19,6 +20,12 @@ type Ereignis = {
 
 // Never search the current folder for executables (a planted claude.cmd there must not run).
 const SICHERE_UMGEBUNG = { ...process.env, NoDefaultCurrentDirectoryInExePath: "1" };
+// System helpers by absolute path, never looked up through PATH.
+const SYSTEM32 = join(process.env.SystemRoot ?? "C:\\Windows", "System32");
+const WHERE = join(SYSTEM32, "where.exe");
+const TASKKILL = join(SYSTEM32, "taskkill.exe");
+const CMD = join(SYSTEM32, "cmd.exe");
+const WHICH = existsSync("/usr/bin/which") ? "/usr/bin/which" : "/bin/which";
 const ARGUMENTE = ["-p", "Antworte nur mit: OK", "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--max-turns", "1"];
 
 let claudePfad: string | undefined;
@@ -27,8 +34,8 @@ export function findeClaude(): string {
   if (claudePfad) return claudePfad;
   const vorgabe = process.env.TOKEN_SPARER_CLAUDE;
   if (vorgabe && isAbsolute(vorgabe)) return (claudePfad = vorgabe);
-  const suche = process.platform === "win32" ? spawnSync("where.exe", ["claude"], { cwd: homedir(), env: SICHERE_UMGEBUNG, encoding: "utf8" })
-    : spawnSync("which", ["claude"], { cwd: homedir(), encoding: "utf8" });
+  const suche = process.platform === "win32" ? spawnSync(WHERE, ["claude"], { cwd: homedir(), env: SICHERE_UMGEBUNG, encoding: "utf8" })
+    : spawnSync(WHICH, ["claude"], { cwd: homedir(), encoding: "utf8" });
   const treffer = (suche.stdout ?? "").split(/\r?\n/).map((z) => z.trim()).filter((z) => z && isAbsolute(z));
   const bester = treffer.find((z) => /\.exe$/i.test(z)) ?? treffer[0];
   if (!bester) throw new Error("Claude Code (Programm „claude“) wurde nicht gefunden.");
@@ -42,13 +49,13 @@ export function messlauf(ordner: string, timeoutMs = 240000): Promise<Messung> {
     // npm installs claude as a .cmd wrapper, which needs cmd.exe; the path is absolute and the arguments are fixed.
     const viaCmd = /\.(cmd|bat)$/i.test(programm);
     const kind = viaCmd
-      ? spawn(process.env.ComSpec ?? "cmd.exe", ["/d", "/s", "/c", `"${programm}" ${ARGUMENTE.map((a) => (a.includes(" ") ? `"${a}"` : a)).join(" ")}`], { cwd: ordner, env: SICHERE_UMGEBUNG, stdio: ["ignore", "pipe", "ignore"], windowsVerbatimArguments: true })
+      ? spawn(CMD, ["/d", "/s", "/c", `"${programm}" ${ARGUMENTE.map((a) => (a.includes(" ") ? `"${a}"` : a)).join(" ")}`], { cwd: ordner, env: SICHERE_UMGEBUNG, stdio: ["ignore", "pipe", "ignore"], windowsVerbatimArguments: true })
       : spawn(programm, ARGUMENTE, { cwd: ordner, env: SICHERE_UMGEBUNG, stdio: ["ignore", "pipe", "ignore"] });
     let aus = "";
     let abgelaufen = false;
     const timer = setTimeout(() => {
       abgelaufen = true;
-      if (process.platform === "win32" && kind.pid) spawnSync("taskkill", ["/T", "/F", "/PID", String(kind.pid)]);
+      if (process.platform === "win32" && kind.pid) spawnSync(TASKKILL, ["/T", "/F", "/PID", String(kind.pid)]);
       else kind.kill("SIGKILL");
     }, timeoutMs);
     kind.stdout.on("data", (d: Buffer) => (aus += d.toString()));
