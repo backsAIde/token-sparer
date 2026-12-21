@@ -85,7 +85,7 @@ dl.faq dd { margin: 1pt 0 4pt 14pt; }
 .titel { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 12mm 5mm 5mm; }
 .titel .logo { width: 40mm; height: auto; display: block; }
 .titel .name { font-size: 30pt; font-weight: 700; color: #1f3d8a; margin-top: 8mm; }
-.titel .name .ai { display: inline-block; font-weight: 800; background: linear-gradient(135deg, #6e56cf, #3e63dd); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.titel .name .ai { display: inline-block; font-weight: 800; background: linear-gradient(90deg, #818cf8, #a855f7 55%, #e046d9); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
 .titel .ver { font-size: 9.5pt; color: #666; margin-top: 4pt; }
 .titel .art { font-size: 26pt; font-weight: 700; margin-top: 12mm; color: #1d2433; }
 .titel .unter { font-size: 13pt; color: #444; margin-top: 6pt; max-width: 150mm; }
