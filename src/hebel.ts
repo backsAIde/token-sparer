@@ -7,6 +7,7 @@ import {
   CLAUDE_JSON, CLAUDE_MD, CLAUDE_DIR, SETTINGS, DATA_DIR, datei, leseJson, schreibeAtomar,
   schreibeJsonWieVorher, pruefsumme, jetztLokal, sichererSchluessel, mitSperre,
 } from "./daten.ts";
+import { L, SPRACHE } from "./sprache.ts";
 
 export const HEBEL = ["konnektoren", "skill_budget", "zusammenfassen", "sparregel"] as const;
 export type Hebel = (typeof HEBEL)[number];
@@ -16,16 +17,23 @@ export const ZIEL_ZUSAMMENFASSEN = 250000;
 const SICHERUNGEN_BEHALTEN = 10;
 const MARKE_START = "<!-- token-sparer:sparregel:start -->";
 const MARKE_ENDE = "<!-- token-sparer:sparregel:ende -->";
-export const SPARREGEL = [
-  MARKE_START,
+const SPARREGEL_DE = [
   "## Token-Sparen (eingerichtet von Token-Sparer)",
   "",
   "- Wechselt das Thema grundlegend, sag: „Neues Thema, eine neue Sitzung mit Übergabe lohnt sich“ und schreib auf Wunsch die Übergabe.",
   "- Unabhängige Werkzeugaufrufe immer in einem Schritt bündeln.",
   "- Lange Ausgaben (Protokolle, Listen, Suchergebnisse) gezielt filtern statt ganz einlesen.",
   "- Bilder nur als Ausschnitt oder verkleinert einlesen.",
-  MARKE_ENDE,
-].join("\n");
+];
+const SPARREGEL_EN = [
+  "## Token saving (set up by Token-Sparer)",
+  "",
+  "- When the topic changes fundamentally, say: \"New topic, a new session with a handoff is worth it\" and write the handoff on request.",
+  "- Always bundle independent tool calls into one step.",
+  "- Filter long output (logs, lists, search results) instead of reading all of it.",
+  "- Read images only as a crop or scaled down.",
+];
+export const SPARREGEL = [MARKE_START, ...(SPRACHE === "de" ? SPARREGEL_DE : SPARREGEL_EN), MARKE_ENDE].join("\n");
 
 export interface Aenderung {
   hebel: Hebel; datei: string; schluessel: string;
@@ -83,7 +91,8 @@ function istSparregelZeile(zeile: string): boolean {
     if (!z.startsWith("**")) return false;
     z = z.slice(2);
   } else return false;
-  return z.trimStart().startsWith("token-sparen");
+  z = z.trimStart();
+  return z.startsWith("token-sparen") || z.startsWith("token saving");
 }
 
 const alphabetisch = (a: string, b: string): number => a.localeCompare(b);
@@ -100,7 +109,7 @@ export function bestandsaufnahme(id: string): { ordner: string; pruefsummen: Rec
     if (!existsSync(f)) continue;
     const kopie = join(ziel, f.replace(/[:\\/]+/g, "_"));
     copyFileSync(f, kopie);
-    if (pruefsumme(kopie) !== pruefsummen[f]) throw new Error("Bestandsaufnahme unvollständig: Sicherung von " + f + " stimmt nicht. Nichts geändert.");
+    if (pruefsumme(kopie) !== pruefsummen[f]) throw new Error(L("Bestandsaufnahme unvollständig: Sicherung von " + f + " stimmt nicht. Nichts geändert.", "Inventory incomplete: the backup of " + f + " does not match. Nothing changed."));
   }
   const skillsDir = join(CLAUDE_DIR, "skills");
   const einst = leseJson<Einstellungen>(SETTINGS, {});
@@ -134,7 +143,7 @@ async function claudeJsonAendern(aendern: (j: ClaudeJson) => void, pruefen: (j: 
     await new Promise((r) => setTimeout(r, 1500));
     if (pruefen(leseJson<ClaudeJson>(CLAUDE_JSON, {}))) return;
   }
-  throw new Error("~/.claude.json wurde während der Änderung von Claude Code überschrieben. Bitte erneut versuchen; mit rueckgaengig lässt sich der Versuch zurücknehmen.");
+  throw new Error(L("~/.claude.json wurde während der Änderung von Claude Code überschrieben. Bitte erneut versuchen; mit rueckgaengig lässt sich der Versuch zurücknehmen.", "Claude Code overwrote ~/.claude.json during the change. Please try again; rueckgaengig (undo) reverts the attempt."));
 }
 
 function setzeEinstellung(schluessel: string, wert: unknown): void {
@@ -146,7 +155,7 @@ function setzeEinstellung(schluessel: string, wert: unknown): void {
 // Applies the levers. `protokolliere` is called BEFORE each write, so a failure part-way never
 // leaves an unlogged change behind.
 export async function anwenden(hebel: Hebel[], key: string, konnektoren: string[], protokolliere: (a: Aenderung) => void): Promise<Aenderung[]> {
-  if (!sichererSchluessel(key)) throw new Error("Ungültiger Ordner.");
+  if (!sichererSchluessel(key)) throw new Error(L("Ungültiger Ordner.", "Invalid folder."));
   const liste: Aenderung[] = [];
   const merke = (a: Aenderung): void => { liste.push(a); protokolliere(a); };
   for (const h of hebel) {
@@ -194,7 +203,7 @@ export async function zuruecknehmen(id: string, nur?: Hebel[]): Promise<{ ergebn
   const ergebnisse: Ruecknahme[] = [];
   for (const a of v.aenderungen) {
     if (nur && !nur.includes(a.hebel)) continue;
-    if (schonZurueck.has(a.hebel)) { ergebnisse.push({ hebel: a.hebel, ergebnis: "war schon zurückgenommen", erledigt: false }); continue; }
+    if (schonZurueck.has(a.hebel)) { ergebnisse.push({ hebel: a.hebel, ergebnis: L("war schon zurückgenommen", "already reverted"), erledigt: false }); continue; }
     if (a.hebel === "konnektoren") {
       const key = a.ordner ?? "";
       const weg = a.hinzugefuegt ?? [];
@@ -208,11 +217,13 @@ export async function zuruecknehmen(id: string, nur?: Hebel[]): Promise<{ ergebn
       const jetzt = leseJson<Einstellungen>(SETTINGS, {})[a.schluessel];
       if (jetzt !== a.nachher) {
         const erledigt = jetzt === a.vorher;
-        ergebnisse.push({ hebel: a.hebel, ergebnis: erledigt ? `${a.schluessel} steht schon auf dem alten Wert` : `nicht angefasst: ${a.schluessel} wurde inzwischen auf ${String(jetzt)} geändert`, erledigt });
+        ergebnisse.push({ hebel: a.hebel, ergebnis: erledigt
+          ? L(`${a.schluessel} steht schon auf dem alten Wert`, `${a.schluessel} already has the old value`)
+          : L(`nicht angefasst: ${a.schluessel} wurde inzwischen auf ${String(jetzt)} geändert`, `left alone: ${a.schluessel} has since been changed to ${String(jetzt)}`), erledigt });
         continue;
       }
       setzeEinstellung(a.schluessel, a.vorher);
-      ergebnisse.push({ hebel: a.hebel, ergebnis: `${a.schluessel} zurück auf ${a.vorher === undefined ? "Standard (nicht gesetzt)" : String(a.vorher)}`, erledigt: true });
+      ergebnisse.push({ hebel: a.hebel, ergebnis: L(`${a.schluessel} zurück auf `, `${a.schluessel} back to `) + (a.vorher === undefined ? L("Standard (nicht gesetzt)", "default (not set)") : String(a.vorher)), erledigt: true });
     } else if (a.hebel === "sparregel") {
       const text = existsSync(CLAUDE_MD) ? readFileSync(CLAUDE_MD, "utf8") : "";
       const eingefuegt = typeof a.nachher === "string" ? a.nachher : "";
@@ -240,9 +251,11 @@ export async function zuruecknehmen(id: string, nur?: Hebel[]): Promise<{ ergebn
     for (const f of [SETTINGS, CLAUDE_MD]) {
       if (!v.aenderungen.some((a) => a.datei === f)) continue;
       const gleich = pruefsumme(f) === v.pruefsummenVorher[f];
-      pruefung.push(`${f}: ${gleich ? "Prüfsumme gleich wie vor dem Sparen" : "Werte zurückgesetzt; die Datei ist nicht byte-gleich (zwischendurch anders geändert oder anders eingerückt)"}`);
+      pruefung.push(`${f}: ${gleich
+        ? L("Prüfsumme gleich wie vor dem Sparen", "checksum same as before saving")
+        : L("Werte zurückgesetzt; die Datei ist nicht byte-gleich (zwischendurch anders geändert oder anders eingerückt)", "values reverted; the file is not byte-identical (changed otherwise in between or indented differently)")}`);
     }
-    if (v.aenderungen.some((a) => a.datei === CLAUDE_JSON)) pruefung.push(`${CLAUDE_JSON}: Einträge entfernt (Claude Code schreibt diese Datei laufend selbst, daher kein Prüfsummenvergleich)`);
+    if (v.aenderungen.some((a) => a.datei === CLAUDE_JSON)) pruefung.push(CLAUDE_JSON + L(": Einträge entfernt (Claude Code schreibt diese Datei laufend selbst, daher kein Prüfsummenvergleich)", ": entries removed (Claude Code writes this file itself all the time, so no checksum comparison)"));
   }
   return { ergebnisse, pruefung };
 }

@@ -6,6 +6,7 @@ import { isAbsolute, join } from "node:path";
 import { existsSync } from "node:fs";
 import { datei, leseJson, schreibeAtomar, jetztLokal } from "./daten.ts";
 import { werkzeugPraefix } from "./protokolle.ts";
+import { L } from "./sprache.ts";
 
 export interface ServerInfo { name: string; status: string; werkzeuge: number; }
 export interface Messung { grundlast: number; server: ServerInfo[]; fehler?: string; }
@@ -38,7 +39,7 @@ export function findeClaude(): string {
     : spawnSync(WHICH, ["claude"], { cwd: homedir(), encoding: "utf8" });
   const treffer = (suche.stdout ?? "").split(/\r?\n/).map((z) => z.trim()).filter((z) => z && isAbsolute(z));
   const bester = treffer.find((z) => /\.exe$/i.test(z)) ?? treffer[0];
-  if (!bester) throw new Error("Claude Code (Programm „claude“) wurde nicht gefunden.");
+  if (!bester) throw new Error(L("Claude Code (Programm „claude“) wurde nicht gefunden.", "Claude Code (program \"claude\") was not found."));
   return (claudePfad = bester);
 }
 

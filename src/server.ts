@@ -7,11 +7,15 @@ import { analyse, sparen, vergleich, stichtagSetzen, vorgangsListe, EIGENER_NAME
 import { grundlastMessen } from "./messen.ts";
 import { HEBEL, zuruecknehmen, vorgaenge, bekannteOrdner, type Hebel } from "./hebel.ts";
 import { projektOrdner } from "./daten.ts";
+import { L, zahl, zeitpunkt } from "./sprache.ts";
 
-const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 const server = new McpServer(
   { name: EIGENER_NAME, version: VERSION },
-  { instructions: "Token-Sparer: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen." },
+  { instructions: L(
+    "Token-Sparer: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
+    "Token-Sparer: measures and lowers Claude Code token usage. Call its tools only when the user asks.",
+  ) },
 );
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
@@ -19,69 +23,88 @@ const fehler = (t: string) => ({ content: [{ type: "text" as const, text: t }], 
 
 // Exact folder key from ~/.claude.json; refuses relative, root and unknown (untrusted) folders.
 function pruefeOrdner(ordner: string | undefined): string {
-  return projektOrdner(ordner ?? process.cwd(), bekannteOrdner());
+  return projektOrdner(ordner ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd(), bekannteOrdner());
 }
 
 async function sicher(f: () => Promise<string> | string) {
   try { return text(await f()); } catch (e) { return fehler(e instanceof Error ? e.message : String(e)); }
 }
 
-const ordnerFeld = z.string().optional().describe("Projektordner, Standard: aktueller Ordner");
+const ordnerFeld = z.string().optional().describe(L("Projektordner, Standard: aktueller Ordner", "Project folder, default: current folder"));
 
 server.registerTool("analyse", {
-  description: "Grundlast messen (kurzer Claude-Lauf), ungenutzte Konnektoren finden, Sparvorschläge zeigen. Ändert keine Einstellungen.",
+  description: L(
+    "Grundlast messen (kurzer Claude-Lauf), ungenutzte Konnektoren finden, Sparvorschläge zeigen. Ändert keine Einstellungen.",
+    "Measure the baseline (short Claude run), find unused connectors, show proposals. Changes no settings.",
+  ),
   inputSchema: { ordner: ordnerFeld },
   annotations: { readOnlyHint: false, destructiveHint: false },
-},({ ordner }) => sicher(() => analyse(pruefeOrdner(ordner))));
+}, ({ ordner }) => sicher(() => analyse(pruefeOrdner(ordner))));
 
 server.registerTool("sparen", {
-  description: "Sparvorschläge umsetzen, mit Bestandsaufnahme und Sicherung vorher, Messung danach.",
-  inputSchema: { ordner: ordnerFeld, hebel: z.array(z.enum(HEBEL)).optional().describe("Nur diese Hebel; leer = alle Vorschläge") },
+  description: L(
+    "Sparvorschläge umsetzen, mit Bestandsaufnahme und Sicherung vorher, Messung danach.",
+    "Apply the proposals, with inventory and backup first and a measurement after.",
+  ),
+  inputSchema: { ordner: ordnerFeld, hebel: z.array(z.enum(HEBEL)).optional().describe(L("Nur diese Hebel; leer = alle Vorschläge", "Only these levers; empty = all proposals")) },
   annotations: { destructiveHint: true, idempotentHint: true },
 }, ({ ordner, hebel }) => sicher(() => sparen(pruefeOrdner(ordner), hebel as Hebel[] | undefined)));
 
 server.registerTool("rueckgaengig", {
-  description: "Spar-Vorgang zurücknehmen (alles oder einzelne Hebel). Ohne Angabe: Liste der Vorgänge.",
-  inputSchema: { vorgang: z.string().max(80).optional().describe("Vorgangs-ID oder 'letzter'"), hebel: z.array(z.enum(HEBEL)).optional() },
+  description: L(
+    "Spar-Vorgang zurücknehmen (alles oder einzelne Hebel). Ohne Angabe: Liste der Vorgänge.",
+    "Undo a savings run (all or single levers). Without arguments: list of runs.",
+  ),
+  inputSchema: { vorgang: z.string().max(80).optional().describe(L("Vorgangs-ID oder 'letzter'", "Run id or 'letzter' (latest)")), hebel: z.array(z.enum(HEBEL)).optional() },
   annotations: { destructiveHint: true },
-},({ vorgang, hebel }) => sicher(async () => {
-  if (!vorgang) return "Vorgänge:\n" + vorgangsListe();
-  const id = vorgang === "letzter" ? vorgaenge().at(-1)?.id : vorgang;
-  if (!id) return "Noch keine Spar-Vorgänge.";
+}, ({ vorgang, hebel }) => sicher(async () => {
+  if (!vorgang) return L("Vorgänge:\n", "Runs:\n") + vorgangsListe();
+  const id = vorgang === "letzter" || vorgang === "latest" ? vorgaenge().at(-1)?.id : vorgang;
+  if (!id) return L("Noch keine Spar-Vorgänge.", "No savings runs yet.");
   const r = await zuruecknehmen(id, hebel as Hebel[] | undefined);
-  return `# Zurückgenommen (${id})\n\n` + r.ergebnisse.map((e) => `- **${e.hebel}:** ${e.ergebnis}`).join("\n") + (r.pruefung.length ? "\n\nPrüfung:\n" + r.pruefung.map((p) => "- " + p).join("\n") : "") + "\n\nWirkt ab der nächsten Sitzung.";
+  return L(`# Zurückgenommen (${id})\n\n`, `# Undone (${id})\n\n`)
+    + r.ergebnisse.map((e) => `- **${e.hebel}:** ${e.ergebnis}`).join("\n")
+    + (r.pruefung.length ? L("\n\nPrüfung:\n", "\n\nCheck:\n") + r.pruefung.map((p) => "- " + p).join("\n") : "")
+    + L("\n\nWirkt ab der nächsten Sitzung.", "\n\nTakes effect from the next session.");
 }));
 
 server.registerTool("vergleich", {
-  description: "Verbrauch vor und nach dem Vergleichspunkt gegenüberstellen und als Bericht speichern.",
-  inputSchema: { tage: z.number().int().min(1).max(90).optional().describe("Tage vor dem Vergleichspunkt, Standard 14") },
+  description: L(
+    "Verbrauch vor und nach dem Vergleichspunkt gegenüberstellen und als Bericht speichern.",
+    "Compare usage before and after the comparison point and save it as a report.",
+  ),
+  inputSchema: { tage: z.number().int().min(1).max(90).optional().describe(L("Tage vor dem Vergleichspunkt, Standard 14", "Days before the comparison point, default 14")) },
   annotations: { readOnlyHint: true },
 }, ({ tage }) => sicher(() => vergleich(tage)));
 
 server.registerTool("stichtag", {
-  description: "Vergleichspunkt auf jetzt setzen (z. B. nach eigener Umstellung).",
+  description: L("Vergleichspunkt auf jetzt setzen (z. B. nach eigener Umstellung).", "Set the comparison point to now (e.g. after your own changes)."),
   inputSchema: { anlass: z.string().max(120).optional() },
 }, ({ anlass }) => sicher(() => {
-  const s = stichtagSetzen(anlass ?? "von Hand gesetzt");
-  return `Vergleichspunkt gesetzt: ${new Date(s.zeit).toLocaleString("de-DE").slice(0, -3)} (${s.anlass}).`;
+  const s = stichtagSetzen(anlass ?? L("von Hand gesetzt", "set by hand"));
+  return L("Vergleichspunkt gesetzt: ", "Comparison point set: ") + `${zeitpunkt(new Date(s.zeit))} (${s.anlass}).`;
 }));
 
 server.registerTool("grundlast", {
-  description: "Grundlast exakt messen (kurzer Claude-Lauf) und im Verlauf speichern.",
+  description: L("Grundlast exakt messen (kurzer Claude-Lauf) und im Verlauf speichern.", "Measure the baseline exactly (short Claude run) and keep it in the history."),
   inputSchema: { ordner: ordnerFeld },
   annotations: { readOnlyHint: false, destructiveHint: false },
 }, ({ ordner }) => sicher(async () => {
-  const m = await grundlastMessen(pruefeOrdner(ordner), "von Hand");
-  return m.fehler ? "Messung fehlgeschlagen: " + m.fehler : `Grundlast: ${m.grundlast.toLocaleString("de-DE")} Tokens je Schritt.`;
+  const m = await grundlastMessen(pruefeOrdner(ordner), L("von Hand", "by hand"));
+  return m.fehler ? L("Messung fehlgeschlagen: ", "Measurement failed: ") + m.fehler : L(`Grundlast: ${zahl(m.grundlast)} Tokens je Schritt.`, `Baseline: ${zahl(m.grundlast)} tokens per step.`);
 }));
 
 const prompt = (name: string, beschreibung: string, auftrag: string) =>
   server.registerPrompt(name, { description: beschreibung }, () => ({
     messages: [{ role: "user" as const, content: { type: "text" as const, text: auftrag } }],
   }));
-prompt("analyse", "Token-Verbrauch analysieren", "Rufe das Werkzeug analyse des Token-Sparers für den aktuellen Ordner auf und gib das Ergebnis kurz auf Deutsch wieder.");
-prompt("sparen", "Sparvorschläge umsetzen", "Rufe das Werkzeug analyse des Token-Sparers auf, zeig mir die Vorschläge und setze sie nach meiner Bestätigung mit dem Werkzeug sparen um.");
-prompt("vergleich", "Vorher/nachher vergleichen", "Rufe das Werkzeug vergleich des Token-Sparers auf und fasse das Ergebnis kurz auf Deutsch zusammen.");
-prompt("rueckgaengig", "Sparen zurücknehmen", "Rufe das Werkzeug rueckgaengig des Token-Sparers ohne Angaben auf, zeig mir die Vorgänge und nimm den gewählten nach meiner Bestätigung zurück.");
+prompt("analyse", L("Token-Verbrauch analysieren", "Analyse token usage"),
+  L("Rufe das Werkzeug analyse des Token-Sparers für den aktuellen Ordner auf und gib das Ergebnis kurz auf Deutsch wieder.", "Call the Token-Sparer tool analyse for the current folder and summarise the result briefly."));
+prompt("sparen", L("Sparvorschläge umsetzen", "Apply proposals"),
+  L("Rufe das Werkzeug analyse des Token-Sparers auf, zeig mir die Vorschläge und setze sie nach meiner Bestätigung mit dem Werkzeug sparen um.", "Call the Token-Sparer tool analyse, show me the proposals and apply them with the tool sparen after I confirm."));
+prompt("vergleich", L("Vorher/nachher vergleichen", "Compare before/after"),
+  L("Rufe das Werkzeug vergleich des Token-Sparers auf und fasse das Ergebnis kurz auf Deutsch zusammen.", "Call the Token-Sparer tool vergleich and summarise the result briefly."));
+prompt("rueckgaengig", L("Sparen zurücknehmen", "Undo savings"),
+  L("Rufe das Werkzeug rueckgaengig des Token-Sparers ohne Angaben auf, zeig mir die Vorgänge und nimm den gewählten nach meiner Bestätigung zurück.", "Call the Token-Sparer tool rueckgaengig without arguments, show me the runs and undo the chosen one after I confirm."));
 
 await server.connect(new StdioServerTransport());

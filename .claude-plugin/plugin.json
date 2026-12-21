@@ -1,0 +1,44 @@
+{
+  "name": "token-sparer",
+  "displayName": "Token-Sparer",
+  "version": "1.1.0",
+  "description": "Measures and lowers the token usage of Claude Code: exact baseline, inventory before every change, undo, before/after comparison.",
+  "author": {
+    "name": "Timo Kaepplinger",
+    "url": "https://backsaide.de"
+  },
+  "homepage": "https://github.com/backsAIde/token-sparer#readme",
+  "repository": "https://github.com/backsAIde/token-sparer",
+  "license": "MIT",
+  "keywords": [
+    "tokens",
+    "costs",
+    "mcp",
+    "context"
+  ],
+  "mcpServers": {
+    "token-sparer": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/server.mjs"
+      ],
+      "env": {
+        "TOKEN_SPARER_LANG": "${user_config.language}"
+      }
+    }
+  },
+  "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Language / Sprache",
+      "description": "Output language: auto follows the system, de = Deutsch, en = English",
+      "options": [
+        "auto",
+        "de",
+        "en"
+      ],
+      "default": "auto"
+    }
+  },
+  "icon": "./.claude-plugin/icon.svg"
+}

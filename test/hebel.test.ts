@@ -11,6 +11,7 @@ mkdirSync(join(claudeDir, "skills", "beispiel"), { recursive: true });
 process.env.TOKEN_SPARER_CLAUDE_DIR = claudeDir;
 process.env.TOKEN_SPARER_CLAUDE_JSON = join(basis, ".claude.json");
 process.env.TOKEN_SPARER_HOME = join(basis, ".token-sparer");
+process.env.TOKEN_SPARER_LANG = "de";
 
 const settings = join(claudeDir, "settings.json");
 const claudeMd = join(claudeDir, "CLAUDE.md");

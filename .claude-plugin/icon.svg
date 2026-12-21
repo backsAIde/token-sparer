@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#1f3d8a"/>
+  <path d="M24 84 A40 40 0 0 1 104 84" fill="none" stroke="#3b6fd8" stroke-width="12" stroke-linecap="round"/>
+  <path d="M24 84 A40 40 0 0 1 52 46" fill="none" stroke="#3fb37f" stroke-width="12" stroke-linecap="round"/>
+  <line x1="64" y1="84" x2="40" y2="58" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="64" cy="84" r="9" fill="#ffffff"/>
+  <text x="64" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">TOKENS</text>
+</svg>

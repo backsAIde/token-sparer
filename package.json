@@ -1,16 +1,20 @@
 {
   "name": "token-sparer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MCP server that measures and lowers Claude Code token usage, with inventory and undo",
-  "main": "src/server.ts",
+  "main": "dist/server.mjs",
   "scripts": {
     "start": "node src/server.ts",
+    "build": "node tools/build.mjs",
     "check": "tsc --noEmit",
     "test": "node --test test/*.test.ts"
   },
   "license": "MIT",
   "author": "Timo Kaepplinger",
-  "repository": { "type": "git", "url": "git+https://github.com/backsAIde/token-sparer.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/backsAIde/token-sparer.git"
+  },
   "homepage": "https://github.com/backsAIde/token-sparer#readme",
   "type": "module",
   "dependencies": {
@@ -19,13 +23,14 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
   },
   "bin": {
-    "token-sparer": "src/server.ts"
+    "token-sparer": "dist/server.mjs"
   },
   "engines": {
-    "node": ">=23.6"
+    "node": ">=20"
   },
   "private": true
 }

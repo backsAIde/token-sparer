@@ -9,7 +9,7 @@ import { join } from "node:path";
 const ordner = process.argv[2] ?? process.cwd();
 const daten = mkdtempSync(join(tmpdir(), "token-sparer-probe-"));
 const transport = new StdioClientTransport({
-  command: "node", args: [join(import.meta.dirname, "..", "src", "server.ts")],
+  command: "node", args: [join(import.meta.dirname, "..", ...(process.env.PROBE_DIST ? ["dist", "server.mjs"] : ["src", "server.ts"]))],
   env: { ...process.env, TOKEN_SPARER_HOME: daten } as Record<string, string>,
 });
 const client = new Client({ name: "probe", version: "1" });
