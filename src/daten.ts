@@ -1,6 +1,6 @@
 // Paths and small file helpers. All state of Token-Sparer lives in ~/.token-sparer.
 // Test runs can redirect every path through environment variables.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, realpathSync, statSync, chmodSync, unlinkSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, realpathSync, statSync, chmodSync, unlinkSync, openSync, closeSync } from "node:fs";
 import { join, resolve, isAbsolute, parse } from "node:path";
 import { homedir } from "node:os";
 import { createHash, randomBytes } from "node:crypto";
@@ -29,20 +29,26 @@ export function leseJson<T>(pfad: string, standard: T): T {
   try { return JSON.parse(text) as T; } catch { throw new Error(pfad + " ist kein gültiges JSON. Nichts geändert."); }
 }
 
+export function warte(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 // Atomic write to the real target of a symlink, keeping the file mode; retries on Windows locks.
-export function schreibeAtomar(pfad: string, inhalt: string): void {
+// `vorUmbenennen` runs right before the rename: if it returns false, nothing is written.
+export function schreibeAtomar(pfad: string, inhalt: string, vorUmbenennen?: () => boolean): boolean {
   const ziel = existsSync(pfad) ? realpathSync(pfad) : pfad;
   const modus = existsSync(ziel) ? statSync(ziel).mode & 0o777 : undefined;
   const tmp = ziel + "." + randomBytes(4).toString("hex") + ".token-sparer.tmp";
   writeFileSync(tmp, inhalt, { mode: modus ?? 0o600 });
   if (modus !== undefined) chmodSync(tmp, modus);
   for (let versuch = 0; ; versuch++) {
-    try { renameSync(tmp, ziel); return; } catch (e) {
+    try {
+      if (vorUmbenennen && !vorUmbenennen()) { unlinkSync(tmp); return false; }
+      renameSync(tmp, ziel);
+      return true;
+    } catch (e) {
       const code = (e as { code?: string }).code;
-      if (versuch < 5 && (code === "EPERM" || code === "EBUSY" || code === "EACCES")) {
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200);
-        continue;
-      }
+      if (versuch < 5 && (code === "EPERM" || code === "EBUSY" || code === "EACCES")) { warte(200); continue; }
       try { unlinkSync(tmp); } catch { /* temp file already gone */ }
       throw e;
     }
@@ -50,12 +56,33 @@ export function schreibeAtomar(pfad: string, inhalt: string): void {
 }
 
 // Keep line endings, a leading BOM and the trailing newline style of an existing JSON file.
-export function schreibeJsonWieVorher(pfad: string, wert: unknown): void {
+// With `erwartet` (checksum of the file as it was read) the write is skipped and false is
+// returned if someone else changed the file in the meantime.
+export function schreibeJsonWieVorher(pfad: string, wert: unknown, erwartet?: string): boolean {
   const alt = existsSync(pfad) ? readFileSync(pfad, "utf8") : "";
   const nl = alt.includes("\r\n") ? "\r\n" : "\n";
   const bom = alt.startsWith(BOM) ? BOM : "";
   const text = bom + JSON.stringify(wert, null, 2).replace(/\n/g, nl) + (alt === "" || alt.endsWith(nl) ? nl : "");
-  schreibeAtomar(pfad, text);
+  return schreibeAtomar(pfad, text, erwartet === undefined ? undefined : () => pruefsumme(pfad) === erwartet);
+}
+
+// Cross-process lock via an exclusive lock file; stale locks (older than 30 s) are taken over.
+export function mitSperre<T>(name: string, fn: () => T): T {
+  const sperre = datei(name + ".lock");
+  const bis = Date.now() + 15000;
+  let fd: number | undefined;
+  while (fd === undefined) {
+    try { fd = openSync(sperre, "wx", 0o600); } catch (e) {
+      if ((e as { code?: string }).code !== "EEXIST") throw e;
+      try { if (Date.now() - statSync(sperre).mtimeMs > 30000) { unlinkSync(sperre); continue; } } catch { continue; }
+      if (Date.now() > bis) throw new Error("Ein anderer Token-Sparer-Lauf arbeitet gerade. Bitte kurz warten und erneut versuchen. Nichts geändert.");
+      warte(100);
+    }
+  }
+  try { return fn(); } finally {
+    closeSync(fd);
+    try { unlinkSync(sperre); } catch { /* already removed */ }
+  }
 }
 
 export function pruefsumme(pfad: string): string {

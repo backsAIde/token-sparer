@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync 
 import { join } from "node:path";
 import {
   CLAUDE_JSON, CLAUDE_MD, CLAUDE_DIR, SETTINGS, DATA_DIR, datei, leseJson, schreibeAtomar,
-  schreibeJsonWieVorher, pruefsumme, jetztLokal, sichererSchluessel,
+  schreibeJsonWieVorher, pruefsumme, jetztLokal, sichererSchluessel, mitSperre,
 } from "./daten.ts";
 
 export const HEBEL = ["konnektoren", "skill_budget", "zusammenfassen", "sparregel"] as const;
@@ -56,14 +56,14 @@ export function bekannteOrdner(): string[] {
 export function vorgaenge(): Vorgang[] {
   return leseJson<Vorgang[]>(datei("protokoll.json"), []);
 }
-function speichereVorgaenge(v: Vorgang[]): void {
-  schreibeAtomar(datei("protokoll.json"), JSON.stringify(v, null, 2));
-}
 // Insert or replace one Vorgang (called after every single change, so nothing is ever unlogged).
+// Read-modify-write under a lock, so parallel runs cannot drop each other's entries.
 export function vorgangSpeichern(v: Vorgang): void {
-  const alle = vorgaenge().filter((x) => x.id !== v.id);
-  alle.push(v);
-  speichereVorgaenge(alle);
+  mitSperre("protokoll", () => {
+    const alle = vorgaenge().filter((x) => x.id !== v.id);
+    alle.push(v);
+    schreibeAtomar(datei("protokoll.json"), JSON.stringify(alle, null, 2));
+  });
 }
 
 // Read just the parts of CLAUDE.md that matter: our own block, or a heading/bold label "Token-Sparen".
@@ -105,12 +105,16 @@ export function bestandsaufnahme(id: string): { ordner: string; pruefsummen: Rec
   return { ordner: ziel, pruefsummen };
 }
 
-// ~/.claude.json is rewritten by Claude Code itself; re-check that our change survived.
+// ~/.claude.json is rewritten by Claude Code itself. We only write if the file is still exactly
+// what we read (otherwise re-read and apply again, so Claude Code's own changes are never lost),
+// then re-check that our change survived.
 async function claudeJsonAendern(aendern: (j: ClaudeJson) => void, pruefen: (j: ClaudeJson) => boolean): Promise<void> {
-  for (let versuch = 0; versuch < 4; versuch++) {
+  for (let versuch = 0; versuch < 8; versuch++) {
+    const stand = pruefsumme(CLAUDE_JSON);
     const j = leseJson<ClaudeJson>(CLAUDE_JSON, {});
+    if (pruefsumme(CLAUDE_JSON) !== stand) continue;
     aendern(j);
-    schreibeJsonWieVorher(CLAUDE_JSON, j);
+    if (!schreibeJsonWieVorher(CLAUDE_JSON, j, stand)) { await new Promise((r) => setTimeout(r, 300)); continue; }
     await new Promise((r) => setTimeout(r, 1500));
     if (pruefen(leseJson<ClaudeJson>(CLAUDE_JSON, {}))) return;
   }

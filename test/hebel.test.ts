@@ -128,3 +128,34 @@ test("es bleiben höchstens 10 Sicherungen", () => {
   for (let i = 0; i < 12; i++) hebel.bestandsaufnahme("z-" + String(i).padStart(2, "0"));
   assert.ok(readdirSync(join(basis, ".token-sparer", "sicherungen")).length <= 10);
 });
+
+test("fremde Änderung zwischen Lesen und Schreiben wird nicht überschrieben", () => {
+  ausgangslage();
+  const stand = daten.pruefsumme(claudeJson);
+  writeFileSync(claudeJson, JSON.stringify({ projects: {}, vonClaudeCode: true }, null, 2));
+  const vorher = readFileSync(claudeJson, "utf8");
+  assert.equal(daten.schreibeJsonWieVorher(claudeJson, { kaputt: true }, stand), false);
+  assert.equal(readFileSync(claudeJson, "utf8"), vorher);
+  assert.equal(readdirSync(basis).filter((f) => f.endsWith(".tmp")).length, 0);
+});
+
+test("zwei gleichzeitige Läufe verlieren keine Protokolleinträge", async () => {
+  const { spawn } = await import("node:child_process");
+  const helfer = join(import.meta.dirname, "helfer-protokoll.ts");
+  const lauf = (p: string) => new Promise<number>((ok) => spawn(process.execPath, [helfer, p, "25"], { stdio: "ignore" }).on("exit", (c) => ok(c ?? 1)));
+  const codes = await Promise.all([lauf("a"), lauf("b")]);
+  assert.deepEqual(codes, [0, 0]);
+  const ids = new Set(hebel.vorgaenge().map((v) => v.id));
+  for (const p of ["a", "b"]) for (let i = 0; i < 25; i++) assert.ok(ids.has(p + "-" + i), "fehlt: " + p + "-" + i);
+});
+
+test("verwaiste Sperre wird übernommen", async () => {
+  const { utimesSync } = await import("node:fs");
+  const sperre = join(basis, ".token-sparer", "protokoll.lock");
+  writeFileSync(sperre, "");
+  const alt = new Date(Date.now() - 60000);
+  utimesSync(sperre, alt, alt);
+  hebel.vorgangSpeichern({ id: "nach-sperre", datum: "x", ordner: "x", sicherung: "x", pruefsummenVorher: {}, aenderungen: [] });
+  assert.ok(hebel.vorgaenge().some((v) => v.id === "nach-sperre"));
+  assert.equal(existsSync(sperre), false);
+});
