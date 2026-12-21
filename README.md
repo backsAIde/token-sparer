@@ -42,7 +42,7 @@ Strengere eigene Werte werden nie gelockert.
 Voraussetzungen: Node.js 23.6 oder neuer, Claude Code.
 
 ```
-git clone <repo> Token-Sparer
+git clone https://github.com/backsAIde/token-sparer.git Token-Sparer
 cd Token-Sparer
 npm install
 claude mcp add --scope user token-sparer -- node /pfad/zu/Token-Sparer/src/server.ts
@@ -59,6 +59,12 @@ Die Vergleiche rechnen nach dem Verhältnis der API-Listenpreise: Eingang 1, Cac
 ## Entwicklung
 
 `npm test` (Tests in einem Wegwerf-Ordner, nie an echten Dateien) · `npm run check` (Typprüfung) · `node test/mcp-probe.ts <ordner>` (Probe über das echte MCP-Protokoll, startet Claude Code).
+
+Geprüft mit eigenen Tests, einer Codex-Durchsicht und SonarCloud (Quality Gate bestanden).
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und weitergebbar, auch gewerblich. Ohne Gewähr. Ein Projekt aus dem Umfeld von [backsAIde](https://backsaide.de).
 
 ---
 
@@ -86,6 +92,10 @@ Stricter user values are never loosened.
 
 Local only (stdio). No network, no telemetry. Transcripts are read for usage numbers, timestamps and tool names only, never content. Each baseline measurement is a real short Claude Code run (about 60,000 tokens of quota). Independent project, not affiliated with Anthropic.
 
-Install: `npm install`, then `claude mcp add --scope user token-sparer -- node /path/to/Token-Sparer/src/server.ts`. Requires Node.js 23.6 or newer.
+Install: `git clone https://github.com/backsAIde/token-sparer.git Token-Sparer`, `cd Token-Sparer`, `npm install`, then `claude mcp add --scope user token-sparer -- node /path/to/Token-Sparer/src/server.ts`. Requires Node.js 23.6 or newer.
 
 Output texts are German.
+
+Checked with its own tests, a Codex review and SonarCloud (quality gate passed).
+
+License: MIT, see [LICENSE](LICENSE). Free to use, change and share, also commercially. No warranty. A project from the [backsAIde](https://backsaide.de) family.

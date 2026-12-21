@@ -8,7 +8,10 @@
     "check": "tsc --noEmit",
     "test": "node --test test/*.test.ts"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "Timo Kaepplinger",
+  "repository": { "type": "git", "url": "git+https://github.com/backsAIde/token-sparer.git" },
+  "homepage": "https://github.com/backsAIde/token-sparer#readme",
   "type": "module",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
