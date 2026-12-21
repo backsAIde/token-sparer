@@ -37244,7 +37244,7 @@ async function anwenden(hebel, key, konnektoren, protokolliere) {
 }
 async function zuruecknehmen(id, nur) {
   const v = vorgaenge().find((x) => x.id === id);
-  if (!v) throw new Error("Vorgang " + id + " nicht gefunden.");
+  if (!v) throw new Error(L("Vorgang " + id + " nicht gefunden.", "Run " + id + " not found."));
   const schonZurueck = new Set((v.zurueckgenommen ?? []).flatMap((z2) => z2.hebel));
   const ergebnisse = [];
   for (const a of v.aenderungen) {
@@ -37264,7 +37264,7 @@ async function zuruecknehmen(id, nur) {
         },
         (j) => !weg.some((k) => projekt(j, key)?.disabledMcpServers?.includes(k))
       );
-      ergebnisse.push({ hebel: a.hebel, ergebnis: "wieder eingeschaltet: " + weg.join(", "), erledigt: true });
+      ergebnisse.push({ hebel: a.hebel, ergebnis: L("wieder eingeschaltet: ", "switched on again: ") + weg.join(", "), erledigt: true });
     } else if (a.hebel === "skill_budget" || a.hebel === "zusammenfassen") {
       const jetzt = leseJson(SETTINGS, {})[a.schluessel];
       if (jetzt !== a.nachher) {
@@ -37283,12 +37283,12 @@ async function zuruecknehmen(id, nur) {
         const start = text2.indexOf(MARKE_START);
         const ende = text2.indexOf(MARKE_ENDE);
         if (start < 0 || ende < start) {
-          ergebnisse.push({ hebel: a.hebel, ergebnis: "Block nicht mehr vorhanden", erledigt: true });
+          ergebnisse.push({ hebel: a.hebel, ergebnis: L("Block nicht mehr vorhanden", "block no longer present"), erledigt: true });
           continue;
         }
         schreibeAtomar(CLAUDE_MD, text2.slice(0, start) + text2.slice(ende + MARKE_ENDE.length));
       }
-      ergebnisse.push({ hebel: a.hebel, ergebnis: "Block aus der CLAUDE.md entfernt", erledigt: true });
+      ergebnisse.push({ hebel: a.hebel, ergebnis: L("Block aus der CLAUDE.md entfernt", "block removed from CLAUDE.md"), erledigt: true });
     }
   }
   const erledigt = ergebnisse.filter((e) => e.erledigt).map((e) => e.hebel);

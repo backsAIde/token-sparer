@@ -198,7 +198,7 @@ export interface Ruecknahme { hebel: Hebel; ergebnis: string; erledigt: boolean;
 // Reverts the logged changes of one Vorgang (optionally only some levers).
 export async function zuruecknehmen(id: string, nur?: Hebel[]): Promise<{ ergebnisse: Ruecknahme[]; pruefung: string[] }> {
   const v = vorgaenge().find((x) => x.id === id);
-  if (!v) throw new Error("Vorgang " + id + " nicht gefunden.");
+  if (!v) throw new Error(L("Vorgang " + id + " nicht gefunden.", "Run " + id + " not found."));
   const schonZurueck = new Set((v.zurueckgenommen ?? []).flatMap((z) => z.hebel));
   const ergebnisse: Ruecknahme[] = [];
   for (const a of v.aenderungen) {
@@ -212,7 +212,7 @@ export async function zuruecknehmen(id: string, nur?: Hebel[]): Promise<{ ergebn
         (j) => { const p = projekt(j, key); if (p?.disabledMcpServers) p.disabledMcpServers = p.disabledMcpServers.filter((k) => !weg.includes(k)); },
         (j) => !weg.some((k) => projekt(j, key)?.disabledMcpServers?.includes(k)),
       );
-      ergebnisse.push({ hebel: a.hebel, ergebnis: "wieder eingeschaltet: " + weg.join(", "), erledigt: true });
+      ergebnisse.push({ hebel: a.hebel, ergebnis: L("wieder eingeschaltet: ", "switched on again: ") + weg.join(", "), erledigt: true });
     } else if (a.hebel === "skill_budget" || a.hebel === "zusammenfassen") {
       const jetzt = leseJson<Einstellungen>(SETTINGS, {})[a.schluessel];
       if (jetzt !== a.nachher) {
@@ -233,10 +233,10 @@ export async function zuruecknehmen(id: string, nur?: Hebel[]): Promise<{ ergebn
         // The block was edited by hand: remove only the marked block itself.
         const start = text.indexOf(MARKE_START);
         const ende = text.indexOf(MARKE_ENDE);
-        if (start < 0 || ende < start) { ergebnisse.push({ hebel: a.hebel, ergebnis: "Block nicht mehr vorhanden", erledigt: true }); continue; }
+        if (start < 0 || ende < start) { ergebnisse.push({ hebel: a.hebel, ergebnis: L("Block nicht mehr vorhanden", "block no longer present"), erledigt: true }); continue; }
         schreibeAtomar(CLAUDE_MD, text.slice(0, start) + text.slice(ende + MARKE_ENDE.length));
       }
-      ergebnisse.push({ hebel: a.hebel, ergebnis: "Block aus der CLAUDE.md entfernt", erledigt: true });
+      ergebnisse.push({ hebel: a.hebel, ergebnis: L("Block aus der CLAUDE.md entfernt", "block removed from CLAUDE.md"), erledigt: true });
     }
   }
   const erledigt = ergebnisse.filter((e) => e.erledigt).map((e) => e.hebel);

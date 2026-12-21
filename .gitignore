@@ -1,3 +1,6 @@
 node_modules/
 .agents/
 .claude/
+docs/handbuch/__pycache__/
+docs/handbuch/_*.html
+docs/handbuch/pdf/

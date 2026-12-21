@@ -29,7 +29,7 @@ for (const eingabe of Object.keys(ergebnis.metafile.inputs)) {
 const abschnitte = [];
 for (const ordner of [...pakete].sort((a, b) => (a < b ? -1 : 1))) {
   const pkg = JSON.parse(readFileSync(join(ordner, "package.json"), "utf8"));
-  const datei = readdirSync(ordner).find((f) => /^(licen[cs]e|copying)(\.|$)/i.test(f));
+  const datei = readdirSync(ordner).sort().find((f) => /^(licen[cs]e|copying)(\.|$)/i.test(f));
   const text = datei ? readFileSync(join(ordner, datei), "utf8").trim() : `License: ${pkg.license ?? "unknown"}`;
   abschnitte.push(`${pkg.name} ${pkg.version} (${pkg.license ?? "unknown"})\n${"-".repeat(60)}\n${text}`);
 }
