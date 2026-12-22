@@ -13,9 +13,9 @@
   "author": "Timo Kaepplinger",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/backsAIde/tokenspaire.git"
+    "url": "git+https://github.com/backsAIde/tokenspAIre.git"
   },
-  "homepage": "https://github.com/backsAIde/tokenspaire#readme",
+  "homepage": "https://github.com/backsAIde/tokenspAIre#readme",
   "type": "module",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

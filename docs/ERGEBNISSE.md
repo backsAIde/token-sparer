@@ -128,7 +128,7 @@ Erkenntnisse:
 
 ## 4e. Daraus entstanden: TokenspAIre (bis 1.1.0 Token-Sparer)
 
-Diese Untersuchung ist jetzt TokenspAIre (bis 1.1.0 Token-Sparer): https://github.com/backsAIde/tokenspaire (MIT-Lizenz, Installation als Plugin, Ausgaben auf Deutsch und Englisch, Handbuch als PDF am Release).
+Diese Untersuchung ist jetzt TokenspAIre (bis 1.1.0 Token-Sparer): https://github.com/backsAIde/tokenspAIre (MIT-Lizenz, Installation als Plugin, Ausgaben auf Deutsch und Englisch, Handbuch als PDF am Release).
 
 ## 5. Idee: ein Spar-Werkzeug per MCP
 

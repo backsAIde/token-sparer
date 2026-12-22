@@ -39,7 +39,7 @@ For a manual install of the old version use `claude mcp remove --scope user toke
 **Plugin route (preferred):**
 
 ```
-claude plugin marketplace add backsAIde/tokenspaire
+claude plugin marketplace add backsAIde/tokenspAIre
 claude plugin install tokenspaire@tokenspaire
 ```
 
@@ -48,7 +48,7 @@ Both commands must print a success line. The installer may say that the option `
 **Manual route (only if the plugin route is not possible):**
 
 ```
-git clone https://github.com/backsAIde/tokenspaire.git <folder>
+git clone https://github.com/backsAIde/tokenspAIre.git <folder>
 claude mcp add --scope user tokenspaire -- node <absolute folder>/dist/server.mjs
 ```
 

@@ -1,4 +1,4 @@
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/schriftzug-dunkel.svg"><img src="docs/schriftzug-hell.svg" alt="TokenspAIre" width="460"></picture></h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/schriftzug-dunkel.svg"><img src="docs/schriftzug-hell.svg" alt="tokenspAIre" width="720"></picture></h1>
 
 <p align="center"><b>Measure first, then save: lower the token usage of Claude Code.</b><br>Zuerst messen, dann sparen: weniger Token-Verbrauch in Claude Code.</p>
 
@@ -6,7 +6,7 @@
 
 Ein MCP-Server für Claude Code. Er misst, wofür Tokens draufgehen, setzt Sparhebel um und vergleicht den Verbrauch vorher und nachher. Gelöscht wird nichts. Vor jeder Änderung macht er eine Bestandsaufnahme, und alles lässt sich zurücknehmen.
 
-Gemessen am eigenen Arbeitsplatz (Dezember 2026): Die Grundlast sank von **88.582 auf 58.964 Tokens je Schritt (−33 %)**. Hintergrund und alle Messungen stehen in `docs/ERGEBNISSE.md`.
+Gemessen am eigenen Arbeitsplatz (Dezember 2026): Die Grundlast sank von **88.582 auf 66.040 Tokens je Schritt (−25 %, ein Viertel)**. Hintergrund und alle Messungen stehen in `docs/ERGEBNISSE.md`.
 
 Der Name: „spare“ heißt auf Englisch einsparen, und das AI steht für die KI, die weniger verbrauchen soll. Bis Version 1.1.0 hieß das Projekt Token-Sparer.
 
@@ -48,18 +48,18 @@ Voraussetzungen: Claude Code 2.1.271 oder neuer, Node.js 20 oder neuer.
 **Als Plugin (empfohlen), zwei Befehle im Terminal:**
 
 ```
-claude plugin marketplace add backsAIde/tokenspaire
+claude plugin marketplace add backsAIde/tokenspAIre
 claude plugin install tokenspaire@tokenspaire
 ```
 
-Oder in Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspaire`. Danach eine neue Sitzung starten und einfach schreiben: „TokenspAIre: analyse“. Als Befehl: `/` tippen und „analyse“ eingeben, Claude Code schlägt ihn vor (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, bei Installation von Hand `/mcp__tokenspaire__analyse`).
+Oder in Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspAIre`. Danach eine neue Sitzung starten und einfach schreiben: „TokenspAIre: analyse“. Als Befehl: `/` tippen und „analyse“ eingeben, Claude Code schlägt ihn vor (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, bei Installation von Hand `/mcp__tokenspaire__analyse`).
 
-**Von Claude einrichten lassen:** In Claude Code schreiben: „Richte TokenspAIre nach https://github.com/backsAIde/tokenspaire/blob/main/SETUP.md ein.“ Die [SETUP.md](SETUP.md) ist eine Schritt-für-Schritt-Anleitung, der Claude selbst folgt, mit Prüfung am Ende.
+**Von Claude einrichten lassen:** In Claude Code schreiben: „Richte TokenspAIre nach https://github.com/backsAIde/tokenspAIre/blob/main/SETUP.md ein.“ Die [SETUP.md](SETUP.md) ist eine Schritt-für-Schritt-Anleitung, der Claude selbst folgt, mit Prüfung am Ende.
 
 **Von Hand:**
 
 ```
-git clone https://github.com/backsAIde/tokenspaire.git TokenspAIre
+git clone https://github.com/backsAIde/tokenspAIre.git TokenspAIre
 claude mcp add --scope user tokenspaire -- node /pfad/zu/TokenspAIre/dist/server.mjs
 ```
 
@@ -68,13 +68,13 @@ claude mcp add --scope user tokenspaire -- node /pfad/zu/TokenspAIre/dist/server
 ```
 claude plugin uninstall token-sparer@token-sparer
 claude plugin marketplace remove token-sparer
-claude plugin marketplace add backsAIde/tokenspaire
+claude plugin marketplace add backsAIde/tokenspAIre
 claude plugin install tokenspaire@tokenspaire
 ```
 
 Sprache: Die Ausgaben sind Deutsch oder Englisch und folgen dem System. Fest einstellen mit der Plugin-Einstellung „Language / Sprache“ (`/plugin configure tokenspaire@tokenspaire`) oder der Umgebungsvariable `TOKENSPAIRE_LANG=de` bzw. `en` (der alte Name `TOKEN_SPARER_LANG` gilt weiter).
 
-Handbuch (PDF, Deutsch und Englisch, mit Bildern): bei jedem [Release](https://github.com/backsAIde/tokenspaire/releases) angehängt.
+Handbuch (PDF, Deutsch und Englisch, mit Bildern): bei jedem [Release](https://github.com/backsAIde/tokenspAIre/releases) angehängt.
 
 Entfernen: Erst `rueckgaengig` für alle Vorgänge, dann `claude plugin uninstall tokenspaire@tokenspaire` (bzw. `claude mcp remove --scope user tokenspaire`). Die Daten liegen in `~/.tokenspaire/` (bei Umstieg von Token-Sparer weiter in `~/.token-sparer/`).
 
@@ -98,7 +98,7 @@ MIT, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und weitergebbar, auch
 
 TokenspAIre is a token saver for Claude Code: an MCP server that measures where tokens go, reduces the baseline context, applies savings levers and compares usage before and after. Nothing is deleted. It takes an inventory before every change, and everything can be undone.
 
-Measured on the author's machine (December 2026): baseline dropped from **88,582 to 58,964 tokens per step (−33 %)**.
+Measured on the author's machine (December 2026): baseline dropped from **88,582 to 66,040 tokens per step (−25 %, one quarter)**.
 
 The name: to *spare* tokens, with the *AI* that should use fewer of them. Up to version 1.1.0 the project was called Token-Sparer ("Sparer" is German for saver).
 
@@ -125,28 +125,28 @@ Requirements: Claude Code 2.1.271 or newer, Node.js 20 or newer.
 Install as a plugin (recommended):
 
 ```
-claude plugin marketplace add backsAIde/tokenspaire
+claude plugin marketplace add backsAIde/tokenspAIre
 claude plugin install tokenspaire@tokenspaire
 ```
 
-Or inside Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspaire`. Then start a new session and just write "TokenspAIre: analyse". As a command: type `/` and "analyse", Claude Code suggests it (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, or `/mcp__tokenspaire__analyse` for a manual install).
+Or inside Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspAIre`. Then start a new session and just write "TokenspAIre: analyse". As a command: type `/` and "analyse", Claude Code suggests it (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, or `/mcp__tokenspaire__analyse` for a manual install).
 
-Let Claude set it up: tell Claude Code "Set up TokenspAIre following https://github.com/backsAIde/tokenspaire/blob/main/SETUP.md". [SETUP.md](SETUP.md) is a step-by-step guide Claude follows on its own, with a check at the end.
+Let Claude set it up: tell Claude Code "Set up TokenspAIre following https://github.com/backsAIde/tokenspAIre/blob/main/SETUP.md". [SETUP.md](SETUP.md) is a step-by-step guide Claude follows on its own, with a check at the end.
 
-By hand: `git clone https://github.com/backsAIde/tokenspaire.git TokenspAIre`, then `claude mcp add --scope user tokenspaire -- node /path/to/TokenspAIre/dist/server.mjs`.
+By hand: `git clone https://github.com/backsAIde/tokenspAIre.git TokenspAIre`, then `claude mcp add --scope user tokenspaire -- node /path/to/TokenspAIre/dist/server.mjs`.
 
 Moving from Token-Sparer (up to 1.1.0): remove the old plugin, install the new one. Backups and savings runs are kept and can still be undone; TokenspAIre reads them from the old folder `~/.token-sparer/`.
 
 ```
 claude plugin uninstall token-sparer@token-sparer
 claude plugin marketplace remove token-sparer
-claude plugin marketplace add backsAIde/tokenspaire
+claude plugin marketplace add backsAIde/tokenspAIre
 claude plugin install tokenspaire@tokenspaire
 ```
 
 Language: output is German or English and follows the system. Set it with the plugin option "Language / Sprache" or `TOKENSPAIRE_LANG=en` / `de` (the old name `TOKEN_SPARER_LANG` still works). Tool and lever names stay German (`sparen` = save, `rueckgaengig` = undo, `vergleich` = compare, `grundlast` = baseline).
 
-Manual (PDF, English and German, with pictures): attached to every [release](https://github.com/backsAIde/tokenspaire/releases).
+Manual (PDF, English and German, with pictures): attached to every [release](https://github.com/backsAIde/tokenspAIre/releases).
 
 Uninstall: first `rueckgaengig` for every run, then `claude plugin uninstall tokenspaire@tokenspaire` (or `claude mcp remove --scope user tokenspaire`). Data lives in `~/.tokenspaire/` (or in `~/.token-sparer/` after moving from Token-Sparer).
 
