@@ -90,7 +90,7 @@ Geprüft mit eigenen Tests auf Windows, macOS und Linux (GitHub Actions), einer 
 
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und weitergebbar, auch gewerblich. Ohne Gewähr. Ein Projekt aus dem Umfeld von [backsAIde](https://backsaide.de).
+MIT, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und weitergebbar, auch gewerblich. Ohne Gewähr. Ein Projekt aus dem Umfeld von [backsAIde](https://backsAIde.de).
 
 ---
 
@@ -152,4 +152,4 @@ Uninstall: first `rueckgaengig` for every run, then `claude plugin uninstall tok
 
 Checked with its own tests on Windows, macOS and Linux (GitHub Actions), a Codex review and SonarCloud (quality gate passed). Changes: [CHANGELOG.md](CHANGELOG.md).
 
-License: MIT, see [LICENSE](LICENSE). Free to use, change and share, also commercially. No warranty. A project from the [backsAIde](https://backsaide.de) family.
+License: MIT, see [LICENSE](LICENSE). Free to use, change and share, also commercially. No warranty. A project from the [backsAIde](https://backsAIde.de) family.
