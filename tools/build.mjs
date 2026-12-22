@@ -1,5 +1,5 @@
 // Bundles the server into one file for the plugin (plugins are installed by git clone, without
-// npm install) and writes the licence texts of every bundled package to dist/THIRD-PARTY-NOTICES.
+// npm install) and writes the licence texts of every bundled package to plugin/dist/THIRD-PARTY-NOTICES.
 import { build } from "esbuild";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -10,7 +10,7 @@ const ergebnis = await build({
   platform: "node",
   format: "esm",
   target: "node20",
-  outfile: "dist/server.mjs",
+  outfile: "plugin/dist/server.mjs",
   legalComments: "none",
   metafile: true,
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
@@ -33,9 +33,9 @@ for (const ordner of [...pakete].sort((a, b) => (a < b ? -1 : 1))) {
   const text = datei ? readFileSync(join(ordner, datei), "utf8").trim() : `License: ${pkg.license ?? "unknown"}`;
   abschnitte.push(`${pkg.name} ${pkg.version} (${pkg.license ?? "unknown"})\n${"-".repeat(60)}\n${text}`);
 }
-if (!existsSync(dirname("dist/THIRD-PARTY-NOTICES.txt"))) throw new Error("dist missing");
+if (!existsSync(dirname("plugin/dist/THIRD-PARTY-NOTICES.txt"))) throw new Error("plugin/dist missing");
 writeFileSync(
-  "dist/THIRD-PARTY-NOTICES.txt",
+  "plugin/dist/THIRD-PARTY-NOTICES.txt",
   "tokenspAIre bundles the following packages in dist/server.mjs.\n\n" + abschnitte.join("\n\n\n") + "\n",
 );
-console.log(`dist/server.mjs built, ${pakete.size} bundled packages listed in dist/THIRD-PARTY-NOTICES.txt`);
+console.log(`plugin/dist/server.mjs built, ${pakete.size} bundled packages listed in plugin/dist/THIRD-PARTY-NOTICES.txt`);

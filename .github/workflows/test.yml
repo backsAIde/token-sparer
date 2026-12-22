@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           npm run build
-          git diff --exit-code -- dist
+          git diff --exit-code -- plugin/dist
       - name: bundle starts on Node 20
         if: matrix.os == 'ubuntu-latest'
         uses: actions/setup-node@v4
@@ -39,5 +39,5 @@ jobs:
         run: |
           node --version
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' > request.json
-          timeout 20 node dist/server.mjs < request.json > answer.json || true
+          timeout 20 node plugin/dist/server.mjs < request.json > answer.json || true
           grep -q '"serverInfo"' answer.json

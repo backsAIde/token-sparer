@@ -9,7 +9,7 @@ import { HEBEL, zuruecknehmen, vorgaenge, bekannteOrdner, type Hebel } from "./h
 import { projektOrdner } from "./daten.ts";
 import { L, zahl, zeitpunkt } from "./sprache.ts";
 
-export const VERSION = "2.0.1";
+export const VERSION = "2.0.2";
 const server = new McpServer(
   { name: EIGENER_NAME, version: VERSION },
   { instructions: L(

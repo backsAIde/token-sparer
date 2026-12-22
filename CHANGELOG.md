@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.2 (2026-12-22)
+
+**Deutsch**
+
+- Das Plugin liegt jetzt im eigenen Ordner `plugin/` (Server, README, Lizenz, Symbol). Beim Installieren lädt Claude Code dadurch keine Pakete mehr nach. Vorbereitung für das Claude-Verzeichnis.
+- Einmaliger Hinweis mit Link zur GitHub-Seite, nach dem ersten belastbaren Vergleich, der eine Ersparnis zeigt. tokenspAIre greift dabei nie auf ein GitHub-Konto zu.
+- Von Hand installiert: Der bisherige Pfad `dist/server.mjs` funktioniert weiter.
+- An Messung, Sparen und Zurücknehmen ändert sich nichts. Vorhandene Sicherungen und Spar-Vorgänge bleiben unberührt.
+
+**English**
+
+- The plugin now lives in its own folder `plugin/` (server, README, licence, icon). Claude Code no longer installs packages when the plugin is installed. Preparation for the Claude directory.
+- A one-time note with a link to the GitHub page, after the first reliable comparison that shows a saving. tokenspAIre never touches a GitHub account.
+- Installed by hand: the old path `dist/server.mjs` keeps working.
+- No change to measuring, saving or undoing. Existing backups and savings runs are left untouched.
+
 ## 2.0.1 (2026-12-22)
 
 **Deutsch**

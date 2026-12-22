@@ -204,7 +204,21 @@ export function vergleich(tage = 14): string {
   if (!existsSync(ordner)) mkdirSync(ordner, { recursive: true });
   const pfad = join(ordner, `vergleich-${new Date().toISOString().slice(0, 10)}.md`);
   schreibeAtomar(pfad, md);
-  return md + L("\nBericht gespeichert: ", "\nReport saved: ") + pfad + "\n";
+  return md + L("\nBericht gespeichert: ", "\nReport saved: ") + pfad + "\n" + sternHinweis(vorher, nachher);
+}
+
+// Shown once only, after the first reliable comparison that shows a saving. Only a link: the
+// user decides whether to star; tokenspAIre never touches a GitHub account.
+const REPO_URL = "https://github.com/backsAIde/tokenspAIre";
+export function sternHinweis(vorher: Kennzahlen, nachher: Kennzahlen): string {
+  if (nachher.aufrufe < 500 || !vorher.kostenJeAufruf || !(nachher.kostenJeAufruf < vorher.kostenJeAufruf)) return "";
+  const merker = datei("stern-hinweis.json");
+  if (existsSync(merker)) return "";
+  schreibeAtomar(merker, JSON.stringify({ gezeigt: jetztLokal() }));
+  return L(
+    `\ntokenspAIre hat dir geholfen? Ein Stern auf GitHub hilft anderen, es zu finden: ${REPO_URL} (dieser Hinweis kommt nur einmal)\n`,
+    `\nDid tokenspAIre help you? A star on GitHub helps others find it: ${REPO_URL} (this note appears only once)\n`,
+  );
 }
 
 export function vorgangsListe(): string {

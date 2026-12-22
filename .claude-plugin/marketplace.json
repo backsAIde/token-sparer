@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "tokenspaire",
-      "source": "./",
+      "source": "./plugin",
       "description": "Measures and lowers the token usage of Claude Code, with inventory and undo."
     }
   ]

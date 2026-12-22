@@ -84,13 +84,15 @@ Die Vergleiche rechnen nach dem Verhältnis der API-Listenpreise: Eingang 1, Cac
 
 ## Entwicklung
 
-Node.js 23.6 oder neuer (läuft TypeScript direkt). `npm install` · `npm test` (Tests in einem Wegwerf-Ordner, nie an echten Dateien) · `npm run check` (Typprüfung) · `npm run build` (baut `dist/server.mjs` und die Lizenzhinweise der gebündelten Pakete) · `node test/mcp-probe.ts <ordner>` (Probe über das echte MCP-Protokoll, startet Claude Code).
+Node.js 23.6 oder neuer (läuft TypeScript direkt). `npm install` · `npm test` (Tests in einem Wegwerf-Ordner, nie an echten Dateien) · `npm run check` (Typprüfung) · `npm run build` (baut `plugin/dist/server.mjs` und die Lizenzhinweise der gebündelten Pakete; der Plugin-Ordner ist `plugin/`) · `node test/mcp-probe.ts <ordner>` (Probe über das echte MCP-Protokoll, startet Claude Code).
 
 Geprüft mit eigenen Tests auf Windows, macOS und Linux (GitHub Actions), einer Codex-Durchsicht und SonarCloud (Quality Gate bestanden). Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und weitergebbar, auch gewerblich. Ohne Gewähr. Ein Projekt aus dem Umfeld von [backsAIde](https://backsAIde.de).
+
+**Hat dir tokenspAIre geholfen?** Ein ⭐ Stern oben rechts auf dieser Seite hilft anderen, es zu finden.
 
 ---
 
@@ -153,3 +155,5 @@ Uninstall: first `rueckgaengig` for every run, then `claude plugin uninstall tok
 Checked with its own tests on Windows, macOS and Linux (GitHub Actions), a Codex review and SonarCloud (quality gate passed). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 License: MIT, see [LICENSE](LICENSE). Free to use, change and share, also commercially. No warranty. A project from the [backsAIde](https://backsAIde.de) family.
+
+**Did tokenspAIre help you?** A ⭐ star at the top right of this page helps others find it.
