@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.1 (2026-12-22)
+
+**Deutsch**
+
+- Schreibweise überall „tokenspAIre“: klein, mit großem AI (Ausgaben, Handbuch, README, Plugin-Anzeige).
+- Neuer Schriftzug im Strichstil von backsAIde, im Handbuch-Titel, in der README und auf der Webseite.
+- Repository-Adresse jetzt `github.com/backsAIde/tokenspAIre`. Ergebnis der Messung in der README: ein Viertel weniger (−25 %).
+- An der Funktion ändert sich nichts. Vorhandene Sicherungen, Spar-Vorgänge und Regelblöcke werden weiter erkannt.
+
+**English**
+
+- Name spelled "tokenspAIre" everywhere: lowercase with a capital AI (output, handbook, README, plugin display).
+- New wordmark in backsAIde's stroke style, in the handbook title, the README and on the website.
+- Repository address is now `github.com/backsAIde/tokenspAIre`. Measured result in the README: one quarter less (−25 %).
+- No change in function. Existing backups, savings runs and rule blocks are still recognised.
+
 ## 2.0.0 (2026-12-21)
 
 **Deutsch**

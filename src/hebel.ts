@@ -19,7 +19,7 @@ const SICHERUNGEN_BEHALTEN = 10;
 const MARKE_START = "<!-- token-sparer:sparregel:start -->";
 const MARKE_ENDE = "<!-- token-sparer:sparregel:ende -->";
 const SPARREGEL_DE = [
-  "## Token-Sparen (eingerichtet von TokenspAIre)",
+  "## Token-Sparen (eingerichtet von tokenspAIre)",
   "",
   "- Wechselt das Thema grundlegend, sag: „Neues Thema, eine neue Sitzung mit Übergabe lohnt sich“ und schreib auf Wunsch die Übergabe.",
   "- Unabhängige Werkzeugaufrufe immer in einem Schritt bündeln.",
@@ -27,7 +27,7 @@ const SPARREGEL_DE = [
   "- Bilder nur als Ausschnitt oder verkleinert einlesen.",
 ];
 const SPARREGEL_EN = [
-  "## Token saving (set up by TokenspAIre)",
+  "## Token saving (set up by tokenspAIre)",
   "",
   "- When the topic changes fundamentally, say: \"New topic, a new session with a handoff is worth it\" and write the handoff on request.",
   "- Always bundle independent tool calls into one step.",

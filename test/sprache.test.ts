@@ -21,7 +21,7 @@ test("TOKENSPAIRE_LANG=en switches all output to English", () => {
   assert.equal(sprache.L("Hallo", "Hello"), "Hello");
   assert.equal(sprache.zahl(58964), "58,964");
   assert.equal(sprache.prozent(20.84), "20.8 %");
-  assert.match(hebel.SPARREGEL, /## Token saving \(set up by TokenspAIre\)/);
+  assert.match(hebel.SPARREGEL, /## Token saving \(set up by tokenspAIre\)/);
   assert.throws(() => daten.projektOrdner("relativ", []), /full folder path/);
 });
 

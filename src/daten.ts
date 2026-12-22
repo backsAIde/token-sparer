@@ -1,4 +1,4 @@
-// Paths and small file helpers. All state of TokenspAIre lives in ~/.tokenspaire
+// Paths and small file helpers. All state of tokenspAIre lives in ~/.tokenspaire
 // (or in ~/.token-sparer for installs from before the rename, see DATA_DIR).
 // Test runs can redirect every path through environment variables.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, realpathSync, statSync, chmodSync, unlinkSync, openSync, closeSync } from "node:fs";
@@ -82,7 +82,7 @@ export function mitSperre<T>(name: string, fn: () => T): T {
     try { fd = openSync(sperre, "wx", 0o600); } catch (e) {
       if ((e as { code?: string }).code !== "EEXIST") throw e;
       try { if (Date.now() - statSync(sperre).mtimeMs > 30000) { unlinkSync(sperre); continue; } } catch { continue; }
-      if (Date.now() > bis) throw new Error(L("Ein anderer TokenspAIre-Lauf arbeitet gerade. Bitte kurz warten und erneut versuchen. Nichts geändert.", "Another TokenspAIre run is busy. Please wait a moment and try again. Nothing changed."));
+      if (Date.now() > bis) throw new Error(L("Ein anderer tokenspAIre-Lauf arbeitet gerade. Bitte kurz warten und erneut versuchen. Nichts geändert.", "Another tokenspAIre run is busy. Please wait a moment and try again. Nothing changed."));
       warte(100);
     }
   }

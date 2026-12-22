@@ -36811,7 +36811,7 @@ function mitSperre(name, fn) {
       } catch {
         continue;
       }
-      if (Date.now() > bis) throw new Error(L("Ein anderer TokenspAIre-Lauf arbeitet gerade. Bitte kurz warten und erneut versuchen. Nichts ge\xE4ndert.", "Another TokenspAIre run is busy. Please wait a moment and try again. Nothing changed."));
+      if (Date.now() > bis) throw new Error(L("Ein anderer tokenspAIre-Lauf arbeitet gerade. Bitte kurz warten und erneut versuchen. Nichts ge\xE4ndert.", "Another tokenspAIre run is busy. Please wait a moment and try again. Nothing changed."));
       warte(100);
     }
   }
@@ -37105,7 +37105,7 @@ var SICHERUNGEN_BEHALTEN = 10;
 var MARKE_START = "<!-- token-sparer:sparregel:start -->";
 var MARKE_ENDE = "<!-- token-sparer:sparregel:ende -->";
 var SPARREGEL_DE = [
-  "## Token-Sparen (eingerichtet von TokenspAIre)",
+  "## Token-Sparen (eingerichtet von tokenspAIre)",
   "",
   "- Wechselt das Thema grundlegend, sag: \u201ENeues Thema, eine neue Sitzung mit \xDCbergabe lohnt sich\u201C und schreib auf Wunsch die \xDCbergabe.",
   "- Unabh\xE4ngige Werkzeugaufrufe immer in einem Schritt b\xFCndeln.",
@@ -37113,7 +37113,7 @@ var SPARREGEL_DE = [
   "- Bilder nur als Ausschnitt oder verkleinert einlesen."
 ];
 var SPARREGEL_EN = [
-  "## Token saving (set up by TokenspAIre)",
+  "## Token saving (set up by tokenspAIre)",
   "",
   '- When the topic changes fundamentally, say: "New topic, a new session with a handoff is worth it" and write the handoff on request.',
   "- Always bundle independent tool calls into one step.",
@@ -37551,12 +37551,12 @@ function vorgangsListe() {
 }
 
 // src/server.ts
-var VERSION = "2.0.0";
+var VERSION = "2.0.1";
 var server = new McpServer(
   { name: EIGENER_NAME, version: VERSION },
   { instructions: L(
-    "TokenspAIre: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
-    "TokenspAIre: measures and lowers Claude Code token usage. Call its tools only when the user asks."
+    "tokenspAIre: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
+    "tokenspAIre: measures and lowers Claude Code token usage. Call its tools only when the user asks."
   ) }
 );
 var text = (t) => ({ content: [{ type: "text", text: t }] });
@@ -37635,22 +37635,22 @@ var prompt = (name, beschreibung, auftrag) => server.registerPrompt(name, { desc
 prompt(
   "analyse",
   L("Token-Verbrauch analysieren", "Analyse token usage"),
-  L("Rufe das Werkzeug analyse von TokenspAIre f\xFCr den aktuellen Ordner auf und gib das Ergebnis kurz auf Deutsch wieder.", "Call the TokenspAIre tool analyse for the current folder and summarise the result briefly.")
+  L("Rufe das Werkzeug analyse von tokenspAIre f\xFCr den aktuellen Ordner auf und gib das Ergebnis kurz auf Deutsch wieder.", "Call the tokenspAIre tool analyse for the current folder and summarise the result briefly.")
 );
 prompt(
   "sparen",
   L("Sparvorschl\xE4ge umsetzen", "Apply proposals"),
-  L("Rufe das Werkzeug analyse von TokenspAIre auf, zeig mir die Vorschl\xE4ge und setze sie nach meiner Best\xE4tigung mit dem Werkzeug sparen um.", "Call the TokenspAIre tool analyse, show me the proposals and apply them with the tool sparen after I confirm.")
+  L("Rufe das Werkzeug analyse von tokenspAIre auf, zeig mir die Vorschl\xE4ge und setze sie nach meiner Best\xE4tigung mit dem Werkzeug sparen um.", "Call the tokenspAIre tool analyse, show me the proposals and apply them with the tool sparen after I confirm.")
 );
 prompt(
   "vergleich",
   L("Vorher/nachher vergleichen", "Compare before/after"),
-  L("Rufe das Werkzeug vergleich von TokenspAIre auf und fasse das Ergebnis kurz auf Deutsch zusammen.", "Call the TokenspAIre tool vergleich and summarise the result briefly.")
+  L("Rufe das Werkzeug vergleich von tokenspAIre auf und fasse das Ergebnis kurz auf Deutsch zusammen.", "Call the tokenspAIre tool vergleich and summarise the result briefly.")
 );
 prompt(
   "rueckgaengig",
   L("Sparen zur\xFCcknehmen", "Undo savings"),
-  L("Rufe das Werkzeug rueckgaengig von TokenspAIre ohne Angaben auf, zeig mir die Vorg\xE4nge und nimm den gew\xE4hlten nach meiner Best\xE4tigung zur\xFCck.", "Call the TokenspAIre tool rueckgaengig without arguments, show me the runs and undo the chosen one after I confirm.")
+  L("Rufe das Werkzeug rueckgaengig von tokenspAIre ohne Angaben auf, zeig mir die Vorg\xE4nge und nimm den gew\xE4hlten nach meiner Best\xE4tigung zur\xFCck.", "Call the tokenspAIre tool rueckgaengig without arguments, show me the runs and undo the chosen one after I confirm.")
 );
 await server.connect(new StdioServerTransport());
 export {

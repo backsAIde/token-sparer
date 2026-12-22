@@ -1,4 +1,4 @@
-# Builds the TokenspAIre handbook as PDF (German and English), same layout rules as the backsAIde handbooks:
+# Builds the tokenspAIre handbook as PDF (German and English), same layout rules as the backsAIde handbooks:
 # A4, title page with version line, table of contents with page numbers (second pass via pymupdf), footer.
 # Usage: python docs/handbuch/build.py [de|en|beide]   (output: docs/handbuch/pdf/)
 import base64
@@ -19,7 +19,7 @@ with open(os.path.join(HIER, '..', '..', 'package.json'), encoding='utf-8') as _
 if not re.fullmatch(r'\d+\.\d+\.\d+', _version):
     raise SystemExit(f'Unerwartete Version in package.json: {_version!r}')
 VERSION = _version
-STAND = '21.12.2026'
+STAND = '22.12.2026'
 # Fixed output folder and fixed choices: no path or language is taken from the command line as is.
 AUS = os.path.join(HIER, 'pdf')
 WAHLEN = {'de': ('de',), 'en': ('en',), 'beide': ('de', 'en')}
@@ -33,7 +33,8 @@ DRUCK_HTML = os.path.join(HIER, '_druck.html')
 DRUCK_PDF = os.path.join(HIER, '_druck.pdf')
 DRUCK_OPTS = os.path.join(HIER, '_druck.json')
 
-with open(os.path.join(HIER, '..', '..', '.claude-plugin', 'icon.svg'), 'rb') as _f:
+# The title shows the wordmark (light version for white paper), the same file as the README.
+with open(os.path.join(HIER, '..', 'schriftzug-hell.svg'), 'rb') as _f:
     LOGO = 'data:image/svg+xml;base64,' + base64.b64encode(_f.read()).decode('ascii')
 
 T = {
@@ -83,7 +84,7 @@ table.tab td { border-bottom: 1px solid #d5dbe5; padding: 4pt 6pt; vertical-alig
 dl.faq dt { font-weight: 700; color: #1f3d8a; margin-top: 8pt; page-break-after: avoid; }
 dl.faq dd { margin: 1pt 0 4pt 14pt; }
 .titel { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 12mm 5mm 5mm; }
-.titel .logo { width: 40mm; height: auto; display: block; }
+.titel .logo { width: 130mm; height: auto; display: block; }
 .titel .name { font-size: 30pt; font-weight: 700; color: #1f3d8a; margin-top: 8mm; }
 .titel .name .ai { display: inline-block; font-weight: 800; background: linear-gradient(90deg, #818cf8, #a855f7 55%, #e046d9); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
 .titel .ver { font-size: 9.5pt; color: #666; margin-top: 4pt; }
@@ -98,14 +99,14 @@ dl.faq dd { margin: 1pt 0 4pt 14pt; }
 """
 
 FOOT = ('<div style="font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#666;width:100%;padding:0 17mm;display:flex;justify-content:space-between;">'
-        '<span>{copy} · TokenspAIre {ver} · {hb}</span><span>{seite} <span class="pageNumber"></span> {von} <span class="totalPages"></span></span></div>')
+        '<span>{copy} · tokenspAIre {ver} · {hb}</span><span>{seite} <span class="pageNumber"></span> {von} <span class="totalPages"></span></span></div>')
 
 
 def html(t, kaps, seiten):
-    teile = [f'<!doctype html><html lang="{t["html"]}"><head><meta charset="utf-8"><title>TokenspAIre {VERSION} {t["hb"]}</title><style>{CSS}</style></head><body>']
-    teile.append(f'''<section class="titel"><div><img class="logo" src="{LOGO}" alt="Logo"><div class="name">Tokensp<span class="ai">AI</span>re</div>
+    teile = [f'<!doctype html><html lang="{t["html"]}"><head><meta charset="utf-8"><title>tokenspAIre {VERSION} {t["hb"]}</title><style>{CSS}</style></head><body>']
+    teile.append(f'''<section class="titel"><div><img class="logo" src="{LOGO}" alt="tokenspAIre">
       <div class="ver">{t["ver"]} {VERSION}</div><div class="art">{t["hb"]}</div><div class="unter">{t["unter"]}</div><div class="frei">{t["frei"]}</div></div>
-      <div class="info">{t["stand"]} {STAND}<br>© 2026 Timo Kaepplinger<br>{t["recht"]}<br>{t["kontakt"]}: info@backsaide.de · github.com/backsaide/tokenspaire</div></section>''')
+      <div class="info">{t["stand"]} {STAND}<br>© 2026 Timo Kaepplinger<br>{t["recht"]}<br>{t["kontakt"]}: info@backsaide.de · github.com/backsAIde/tokenspAIre</div></section>''')
     zeilen = ''.join(f'<tr><td class="nr">{"" if i == 0 else i}</td><td>{titel}</td><td class="s">{seiten.get(titel, "")}</td></tr>'
                      for i, (titel, _) in enumerate(kaps))
     teile.append(f'<section class="toc"><h1>{t["inhalt"]}</h1><table>{zeilen}</table></section>')
@@ -163,7 +164,7 @@ def kapitelseiten(pdf_datei, kaps):
 for sprache in SPRACHEN:
     t = T[sprache]
     kaps = inhalt.kapitel(sprache)
-    name = os.path.basename(f'TokenspAIre-{VERSION}-{t["datei"]}')
+    name = os.path.basename(f'tokenspAIre-{VERSION}-{t["datei"]}')
     seiten = {}
     for _durchlauf in (1, 2):
         text = html(t, kaps, seiten)

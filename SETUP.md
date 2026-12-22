@@ -1,8 +1,8 @@
-# TokenspAIre setup guide for Claude Code
+# tokenspAIre setup guide for Claude Code
 
-*Deutsch: Diese Datei ist eine Anleitung für Claude. Sag in Claude Code: „Richte TokenspAIre nach dieser SETUP.md ein.“ Claude erledigt die Schritte selbst und prüft am Ende, ob alles läuft.*
+*Deutsch: Diese Datei ist eine Anleitung für Claude. Sag in Claude Code: „Richte tokenspAIre nach dieser SETUP.md ein.“ Claude erledigt die Schritte selbst und prüft am Ende, ob alles läuft.*
 
-This file is written for Claude Code. When a user asks you to set up TokenspAIre, follow these steps in order. Run every command yourself, check each result, and report to the user in their language at the end. Do not change anything beyond what a step says.
+This file is written for Claude Code. When a user asks you to set up tokenspAIre, follow these steps in order. Run every command yourself, check each result, and report to the user in their language at the end. Do not change anything beyond what a step says.
 
 ## 1. Check the requirements
 
@@ -25,7 +25,7 @@ claude plugin list
 
 If a server or plugin named `tokenspaire` already exists and shows as connected, tell the user it is already installed and go to step 4. Never install it twice: two copies load the same tools twice and cost tokens.
 
-If the old version named `token-sparer` (up to 1.1.0) is installed, remove it first, then continue with step 3. Its backups and runs in `~/.token-sparer/` stay where they are, and TokenspAIre keeps using that folder, so earlier runs can still be undone:
+If the old version named `token-sparer` (up to 1.1.0) is installed, remove it first, then continue with step 3. Its backups and runs in `~/.token-sparer/` stay where they are, and tokenspAIre keeps using that folder, so earlier runs can still be undone:
 
 ```
 claude plugin uninstall token-sparer@token-sparer
@@ -52,7 +52,7 @@ git clone https://github.com/backsAIde/tokenspAIre.git <folder>
 claude mcp add --scope user tokenspaire -- node <absolute folder>/dist/server.mjs
 ```
 
-Use an absolute path with forward slashes, also on Windows (for example `C:/Users/name/TokenspAIre/dist/server.mjs`). No `npm install` is needed: `dist/server.mjs` contains everything.
+Use an absolute path with forward slashes, also on Windows (for example `C:/Users/name/tokenspAIre/dist/server.mjs`). No `npm install` is needed: `dist/server.mjs` contains everything.
 
 ## 4. Verify
 
@@ -70,9 +70,9 @@ If the status is `failed`: run `node <path to dist/server.mjs>` directly. It sho
 
 Report in the user's language, short:
 
-- TokenspAIre is installed and connected (name the route and the version from `claude plugin list` or the README).
-- Next step for them: start a **new** session and write "TokenspAIre: analyse". The analysis only reads; it changes nothing. It measures the baseline once, which is a real short Claude Code run (about 60,000 tokens of quota).
-- Savings are applied only with `sparen`, after they have seen the proposals. Before every change TokenspAIre takes an inventory and a backup, and `rueckgaengig` undoes everything.
+- tokenspAIre is installed and connected (name the route and the version from `claude plugin list` or the README).
+- Next step for them: start a **new** session and write "tokenspAIre: analyse". The analysis only reads; it changes nothing. It measures the baseline once, which is a real short Claude Code run (about 60,000 tokens of quota).
+- Savings are applied only with `sparen`, after they have seen the proposals. Before every change tokenspAIre takes an inventory and a backup, and `rueckgaengig` undoes everything.
 
 Do **not** run `sparen` yourself as part of the setup. Changing settings is the user's decision after seeing the analysis.
 
@@ -85,4 +85,4 @@ claude plugin uninstall tokenspaire@tokenspaire
 claude plugin marketplace remove tokenspaire
 ```
 
-or, for the manual route, `claude mcp remove --scope user tokenspaire`. TokenspAIre keeps its logs and backups in `~/.tokenspaire/` (or `~/.token-sparer/` after moving from the old version); delete that folder only if the user asks for it.
+or, for the manual route, `claude mcp remove --scope user tokenspaire`. tokenspAIre keeps its logs and backups in `~/.tokenspaire/` (or `~/.token-sparer/` after moving from the old version); delete that folder only if the user asks for it.

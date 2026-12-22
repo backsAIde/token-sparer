@@ -1,6 +1,6 @@
 {
   "name": "tokenspaire",
-  "description": "TokenspAIre: measure and lower the token usage of Claude Code",
+  "description": "tokenspAIre: measure and lower the token usage of Claude Code",
   "owner": {
     "name": "Timo Kaepplinger",
     "url": "https://backsaide.de"

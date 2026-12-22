@@ -1,4 +1,4 @@
-TokenspAIre bundles the following packages in dist/server.mjs.
+tokenspAIre bundles the following packages in dist/server.mjs.
 
 @modelcontextprotocol/sdk 1.32.3 (MIT)
 ------------------------------------------------------------

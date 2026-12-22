@@ -36,6 +36,6 @@ for (const ordner of [...pakete].sort((a, b) => (a < b ? -1 : 1))) {
 if (!existsSync(dirname("dist/THIRD-PARTY-NOTICES.txt"))) throw new Error("dist missing");
 writeFileSync(
   "dist/THIRD-PARTY-NOTICES.txt",
-  "TokenspAIre bundles the following packages in dist/server.mjs.\n\n" + abschnitte.join("\n\n\n") + "\n",
+  "tokenspAIre bundles the following packages in dist/server.mjs.\n\n" + abschnitte.join("\n\n\n") + "\n",
 );
 console.log(`dist/server.mjs built, ${pakete.size} bundled packages listed in dist/THIRD-PARTY-NOTICES.txt`);

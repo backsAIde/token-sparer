@@ -39,7 +39,7 @@ Strengere eigene Werte werden nie gelockert.
 - Er ändert nur die oben genannten Einträge. Sicherungen bleiben lokal in `~/.tokenspaire/sicherungen/`; die Einstellungsdateien können Zugangsschlüssel enthalten, darum wird ihr Inhalt nie ausgegeben.
 - Zurücknehmen setzt nur die protokollierten Werte zurück. Was der Nutzer später selbst geändert hat, bleibt unberührt.
 - Jede Grundlast-Messung (`analyse`, `sparen`, `grundlast`) ist ein echter kurzer Claude-Code-Aufruf: Er verbraucht etwa so viele Tokens wie die Grundlast (rund 60.000) und schickt dasselbe an Anthropic wie jede normale Sitzung (Systemanweisungen samt CLAUDE.md, die Nachricht „Antworte nur mit: OK“). `vergleich`, `stichtag` und `rueckgaengig` laufen komplett lokal.
-- TokenspAIre ist ein unabhängiges Projekt und steht in keiner Verbindung zu Anthropic. „Claude“ und „Claude Code“ sind Namen von Anthropic und werden hier nur beschreibend verwendet.
+- tokenspAIre ist ein unabhängiges Projekt und steht in keiner Verbindung zu Anthropic. „Claude“ und „Claude Code“ sind Namen von Anthropic und werden hier nur beschreibend verwendet.
 
 ## Installation
 
@@ -52,18 +52,18 @@ claude plugin marketplace add backsAIde/tokenspAIre
 claude plugin install tokenspaire@tokenspaire
 ```
 
-Oder in Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspAIre`. Danach eine neue Sitzung starten und einfach schreiben: „TokenspAIre: analyse“. Als Befehl: `/` tippen und „analyse“ eingeben, Claude Code schlägt ihn vor (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, bei Installation von Hand `/mcp__tokenspaire__analyse`).
+Oder in Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspAIre`. Danach eine neue Sitzung starten und einfach schreiben: „tokenspAIre: analyse“. Als Befehl: `/` tippen und „analyse“ eingeben, Claude Code schlägt ihn vor (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, bei Installation von Hand `/mcp__tokenspaire__analyse`).
 
-**Von Claude einrichten lassen:** In Claude Code schreiben: „Richte TokenspAIre nach https://github.com/backsAIde/tokenspAIre/blob/main/SETUP.md ein.“ Die [SETUP.md](SETUP.md) ist eine Schritt-für-Schritt-Anleitung, der Claude selbst folgt, mit Prüfung am Ende.
+**Von Claude einrichten lassen:** In Claude Code schreiben: „Richte tokenspAIre nach https://github.com/backsAIde/tokenspAIre/blob/main/SETUP.md ein.“ Die [SETUP.md](SETUP.md) ist eine Schritt-für-Schritt-Anleitung, der Claude selbst folgt, mit Prüfung am Ende.
 
 **Von Hand:**
 
 ```
-git clone https://github.com/backsAIde/tokenspAIre.git TokenspAIre
-claude mcp add --scope user tokenspaire -- node /pfad/zu/TokenspAIre/dist/server.mjs
+git clone https://github.com/backsAIde/tokenspAIre.git tokenspAIre
+claude mcp add --scope user tokenspaire -- node /pfad/zu/tokenspAIre/dist/server.mjs
 ```
 
-**Umstieg von Token-Sparer (bis 1.1.0):** Altes Plugin entfernen, neues installieren. Sicherungen und Spar-Vorgänge bleiben erhalten und lassen sich weiter zurücknehmen, TokenspAIre liest sie aus dem bisherigen Ordner `~/.token-sparer/`.
+**Umstieg von Token-Sparer (bis 1.1.0):** Altes Plugin entfernen, neues installieren. Sicherungen und Spar-Vorgänge bleiben erhalten und lassen sich weiter zurücknehmen, tokenspAIre liest sie aus dem bisherigen Ordner `~/.token-sparer/`.
 
 ```
 claude plugin uninstall token-sparer@token-sparer
@@ -96,7 +96,7 @@ MIT, siehe [LICENSE](LICENSE). Frei nutzbar, veränderbar und weitergebbar, auch
 
 ## English
 
-TokenspAIre is a token saver for Claude Code: an MCP server that measures where tokens go, reduces the baseline context, applies savings levers and compares usage before and after. Nothing is deleted. It takes an inventory before every change, and everything can be undone.
+tokenspAIre is a token saver for Claude Code: an MCP server that measures where tokens go, reduces the baseline context, applies savings levers and compares usage before and after. Nothing is deleted. It takes an inventory before every change, and everything can be undone.
 
 Measured on the author's machine (December 2026): baseline dropped from **88,582 to 66,040 tokens per step (−25 %, one quarter)**.
 
@@ -129,13 +129,13 @@ claude plugin marketplace add backsAIde/tokenspAIre
 claude plugin install tokenspaire@tokenspaire
 ```
 
-Or inside Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspAIre`. Then start a new session and just write "TokenspAIre: analyse". As a command: type `/` and "analyse", Claude Code suggests it (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, or `/mcp__tokenspaire__analyse` for a manual install).
+Or inside Claude Code: `/plugin install tokenspaire --marketplace backsAIde/tokenspAIre`. Then start a new session and just write "tokenspAIre: analyse". As a command: type `/` and "analyse", Claude Code suggests it (`/mcp__plugin_tokenspaire_tokenspaire__analyse`, or `/mcp__tokenspaire__analyse` for a manual install).
 
-Let Claude set it up: tell Claude Code "Set up TokenspAIre following https://github.com/backsAIde/tokenspAIre/blob/main/SETUP.md". [SETUP.md](SETUP.md) is a step-by-step guide Claude follows on its own, with a check at the end.
+Let Claude set it up: tell Claude Code "Set up tokenspAIre following https://github.com/backsAIde/tokenspAIre/blob/main/SETUP.md". [SETUP.md](SETUP.md) is a step-by-step guide Claude follows on its own, with a check at the end.
 
-By hand: `git clone https://github.com/backsAIde/tokenspAIre.git TokenspAIre`, then `claude mcp add --scope user tokenspaire -- node /path/to/TokenspAIre/dist/server.mjs`.
+By hand: `git clone https://github.com/backsAIde/tokenspAIre.git tokenspAIre`, then `claude mcp add --scope user tokenspaire -- node /path/to/tokenspAIre/dist/server.mjs`.
 
-Moving from Token-Sparer (up to 1.1.0): remove the old plugin, install the new one. Backups and savings runs are kept and can still be undone; TokenspAIre reads them from the old folder `~/.token-sparer/`.
+Moving from Token-Sparer (up to 1.1.0): remove the old plugin, install the new one. Backups and savings runs are kept and can still be undone; tokenspAIre reads them from the old folder `~/.token-sparer/`.
 
 ```
 claude plugin uninstall token-sparer@token-sparer
