@@ -19,7 +19,7 @@ test("einlesen zählt CLAUDE.md mit Importen ohne Kommentare und das Gedächtnis
   const projekt = join(basis, "Projekt");
   mkdirSync(join(projekt, ".git"), { recursive: true });
   writeFileSync(join(claudeDir, "regel.md"), "- importierte Regel\n");
-  writeFileSync(join(claudeDir, "CLAUDE.md"), "# Regeln\n- eins\n<!-- deutsch -->\n@regel.md\n");
+  writeFileSync(join(claudeDir, "CLAUDE.md"), "# Regeln\n- eins\n<!-- deutsch -->\n(siehe @regel.md).\n");
   writeFileSync(join(projekt, "CLAUDE.md"), "- Projektregel\n");
   const mem = join(claudeDir, "projects", e.projektName(projekt), "memory");
   mkdirSync(mem, { recursive: true });

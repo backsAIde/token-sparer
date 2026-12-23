@@ -109,6 +109,13 @@ export function alleGedaechtnisse(): { schluessel: string; pfad: string }[] {
     .sort((a, b) => a.schluessel.localeCompare(b.schluessel));
 }
 
+// Drops trailing punctuation such as "),.;:" (a loop instead of a backtracking regex).
+function ohneSatzzeichen(wort: string): string {
+  let ende = wort.length;
+  while (ende > 0 && "),.;:".includes(wort[ende - 1])) ende--;
+  return wort.slice(0, ende);
+}
+
 // @path imports outside code: "@~/x.md", "@./x.md", "@/abs/x.md", "@C:/x.md" or "@x.md".
 function importe(zeilen: Zeile[], basis: string): string[] {
   const treffer: string[] = [];
@@ -118,7 +125,7 @@ function importe(zeilen: Zeile[], basis: string): string[] {
     if (imCode) continue;
     for (const wort of z.text.split(/\s+/)) {
       if (!wort.startsWith("@") || wort.length < 2 || wort.includes("`")) continue;
-      const roh = wort.slice(1).replace(/[),.;:]+$/, "");
+      const roh = ohneSatzzeichen(wort.slice(1));
       const pfad = roh.startsWith("~/") ? join(homedir(), roh.slice(2)) : isAbsolute(roh) ? roh : resolve(basis, roh);
       if (existsSync(pfad) && statSync(pfad).isFile()) treffer.push(pfad);
     }
