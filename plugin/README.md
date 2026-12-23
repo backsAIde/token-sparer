@@ -11,6 +11,7 @@ Full documentation, source code and handbooks: https://github.com/backsAIde/toke
 - **rueckgaengig**: undoes a savings run.
 - **vergleich**: compares the time before and after saving.
 - **grundlast**, **stichtag**: single measurement, set a comparison point.
+- **einlesen**: shows what Claude always reads in (CLAUDE.md with imports, MEMORY.md up to 200 lines or 25 KB). Changes nothing.
 
 ## What it runs, reads and writes
 

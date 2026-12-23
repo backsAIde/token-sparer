@@ -5,3 +5,4 @@ docs/handbuch/__pycache__/
 docs/handbuch/_*.html
 docs/handbuch/pdf/
 docs/handbuch/_druck.*
+.planning/

@@ -2,7 +2,8 @@
 export type Sprache = "de" | "en";
 
 function ermitteln(): Sprache {
-  const wahl = (process.env.TOKENSPAIRE_LANG ?? process.env.TOKEN_SPARER_LANG ?? "").trim().toLowerCase();
+  // Plugin hooks receive the plugin's user option as CLAUDE_PLUGIN_OPTION_LANGUAGE.
+  const wahl = (process.env.TOKENSPAIRE_LANG ?? process.env.TOKEN_SPARER_LANG ?? process.env.CLAUDE_PLUGIN_OPTION_LANGUAGE ?? "").trim().toLowerCase();
   if (wahl.startsWith("de")) return "de";
   if (wahl.startsWith("en")) return "en";
   const umgebung = process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || "";

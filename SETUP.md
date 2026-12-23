@@ -62,7 +62,7 @@ Run this from a folder the user has opened in Claude Code before (for example th
 claude -p "Reply only with: OK" --output-format stream-json --verbose --no-session-persistence --max-turns 1
 ```
 
-In the first JSON line (`"subtype":"init"`), look at `mcp_servers`: the entry `plugin:tokenspaire:tokenspaire` (plugin route) or `tokenspaire` (manual route) must have `"status":"connected"`, and `tools` must list six tools ending in `analyse`, `sparen`, `rueckgaengig`, `vergleich`, `stichtag` and `grundlast`.
+In the first JSON line (`"subtype":"init"`), look at `mcp_servers`: the entry `plugin:tokenspaire:tokenspaire` (plugin route) or `tokenspaire` (manual route) must have `"status":"connected"`, and `tools` must list seven tools ending in `analyse`, `sparen`, `rueckgaengig`, `vergleich`, `stichtag`, `grundlast` and `einlesen`.
 
 If the status is `failed`: run `node <path to dist/server.mjs>` directly. It should wait silently for input (stop it with Ctrl+C). An error message there names the cause, usually a Node.js version below 20.
 
@@ -75,6 +75,19 @@ Report in the user's language, short:
 - Savings are applied only with `sparen`, after they have seen the proposals. Before every change tokenspAIre takes an inventory and a backup, and `rueckgaengig` undoes everything.
 
 Do **not** run `sparen` yourself as part of the setup. Changing settings is the user's decision after seeing the analysis.
+
+## 6. Show what Claude always reads in
+
+Call the tool `einlesen` (it only reads, it costs nothing beyond this call) and show the user its report: the CLAUDE.md files with their imports, and the memory MEMORY.md with how much of its limit of 200 lines or 25 KB is used. Explain in one sentence that all of this is read in at every step, so every line there costs tokens again and again.
+
+## 7. Updates
+
+Ask the user whether tokenspAIre should update itself. Plugins from a marketplace outside Anthropic do not update on their own by default. If they agree, tell them to open `/plugin`, choose **Marketplaces**, then **tokenspaire**, and switch on automatic updates (this is a menu, you cannot switch it for them). Without it, updating is two commands:
+
+```
+claude plugin marketplace update tokenspaire
+claude plugin update tokenspaire@tokenspaire
+```
 
 ## Uninstall
 

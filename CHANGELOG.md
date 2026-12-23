@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.0 (2026-12-23)
+
+**Deutsch**
+
+- Neues Werkzeug `einlesen`: zeigt, was Claude bei jedem Schritt einliest. Das sind die CLAUDE.md-Dateien samt Importen (Zeilen, Zeichen, Kommentarzeilen, die nichts kosten) und das Gedächtnis MEMORY.md mit der Grenze von 200 Zeilen oder 25 KB. Einträge jenseits der Grenze werden einzeln genannt. Ändert nichts.
+- Die Einrichtung fragt am Ende, ob Updates automatisch kommen sollen.
+- Bestehende Installationen: `claude plugin marketplace update tokenspaire`, dann `claude plugin update tokenspaire@tokenspaire`. Automatisch geht es danach über `/plugin` → Marketplaces → tokenspaire → automatische Updates.
+- An Messung, Sparen und Zurücknehmen ändert sich nichts. Vorhandene Sicherungen und Spar-Vorgänge bleiben unberührt.
+
+**English**
+
+- New tool `einlesen`: shows what Claude reads in at every step. That is the CLAUDE.md files with their imports (lines, characters, comment lines that cost nothing) and the memory MEMORY.md with its limit of 200 lines or 25 KB. Entries beyond the limit are listed one by one. Read-only.
+- Setup now asks at the end whether updates should arrive automatically.
+- Existing installs: `claude plugin marketplace update tokenspaire`, then `claude plugin update tokenspaire@tokenspaire`. To get them automatically: `/plugin` → Marketplaces → tokenspaire → auto-update.
+- No change to measuring, saving or undoing. Existing backups and savings runs are left untouched.
+
 ## 2.0.2 (2026-12-22)
 
 **Deutsch**

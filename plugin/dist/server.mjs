@@ -2985,7 +2985,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve2.call(this, root, ref);
+      let _sch = resolve3.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -3012,7 +3012,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve2(root, ref) {
+    function resolve3(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3876,7 +3876,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve2(baseURI, relativeURI, options) {
+    function resolve3(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -4267,7 +4267,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve2,
+      resolve: resolve3,
       resolveComponent,
       equal,
       serialize,
@@ -12171,16 +12171,16 @@ function cleanEnum(obj) {
 }
 function base64ToUint8Array(base643) {
   const binaryString = atob(base643);
-  const bytes = new Uint8Array(binaryString.length);
+  const bytes2 = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
+    bytes2[i] = binaryString.charCodeAt(i);
   }
-  return bytes;
+  return bytes2;
 }
-function uint8ArrayToBase64(bytes) {
+function uint8ArrayToBase64(bytes2) {
   let binaryString = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binaryString += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes2.length; i++) {
+    binaryString += String.fromCharCode(bytes2[i]);
   }
   return btoa(binaryString);
 }
@@ -12189,22 +12189,22 @@ function base64urlToUint8Array(base64url3) {
   const padding = "=".repeat((4 - base643.length % 4) % 4);
   return base64ToUint8Array(base643 + padding);
 }
-function uint8ArrayToBase64url(bytes) {
-  return uint8ArrayToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+function uint8ArrayToBase64url(bytes2) {
+  return uint8ArrayToBase64(bytes2).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 function hexToUint8Array(hex3) {
   const cleanHex = hex3.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0) {
     throw new Error("Invalid hex string length");
   }
-  const bytes = new Uint8Array(cleanHex.length / 2);
+  const bytes2 = new Uint8Array(cleanHex.length / 2);
   for (let i = 0; i < cleanHex.length; i += 2) {
-    bytes[i / 2] = Number.parseInt(cleanHex.slice(i, i + 2), 16);
+    bytes2[i / 2] = Number.parseInt(cleanHex.slice(i, i + 2), 16);
   }
-  return bytes;
+  return bytes2;
 }
-function uint8ArrayToHex(bytes) {
-  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+function uint8ArrayToHex(bytes2) {
+  return Array.from(bytes2).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 var Class = class {
   constructor(..._args) {
@@ -15955,7 +15955,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve2) {
+function isRecursive(inst, stack, resolve3) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -15965,7 +15965,7 @@ function isRecursive(inst, stack, resolve2) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve2);
+      const answer = isRecursive(child, stack, resolve3);
       if (answer > result)
         result = answer;
     }
@@ -15976,7 +15976,7 @@ function isRecursive(inst, stack, resolve2) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve2) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve3) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -16040,7 +16040,7 @@ function isRecursive(inst, stack, resolve2) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve2 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve3 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -34523,7 +34523,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve2) => setTimeout(resolve2, pollInterval));
+        await new Promise((resolve3) => setTimeout(resolve3, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error62) {
@@ -34540,7 +34540,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve3, reject) => {
       const earlyReject = (error62) => {
         reject(error62);
       };
@@ -34618,7 +34618,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve2(parseResult.data);
+            resolve3(parseResult.data);
           }
         } catch (error62) {
           reject(error62);
@@ -34880,12 +34880,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve3, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve2, interval);
+      const timeoutId = setTimeout(resolve3, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -36025,7 +36025,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve2) => setTimeout(resolve2, pollInterval));
+      await new Promise((resolve3) => setTimeout(resolve3, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -36689,12 +36689,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve2) => {
+    return new Promise((resolve3) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve2();
+        resolve3();
       } else {
-        this._stdout.once("drain", resolve2);
+        this._stdout.once("drain", resolve3);
       }
     });
   }
@@ -36712,7 +36712,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 // src/sprache.ts
 function ermitteln() {
-  const wahl = (process.env.TOKENSPAIRE_LANG ?? process.env.TOKEN_SPARER_LANG ?? "").trim().toLowerCase();
+  const wahl = (process.env.TOKENSPAIRE_LANG ?? process.env.TOKEN_SPARER_LANG ?? process.env.CLAUDE_PLUGIN_OPTION_LANGUAGE ?? "").trim().toLowerCase();
   if (wahl.startsWith("de")) return "de";
   if (wahl.startsWith("en")) return "en";
   const umgebung2 = process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || "";
@@ -37024,12 +37024,12 @@ function findeClaude() {
   return claudePfad = bester;
 }
 function messlauf(ordner, timeoutMs = 24e4) {
-  return new Promise((resolve2) => {
+  return new Promise((resolve3) => {
     let programm;
     try {
       programm = findeClaude();
     } catch (e) {
-      resolve2({ grundlast: 0, server: [], fehler: e.message });
+      resolve3({ grundlast: 0, server: [], fehler: e.message });
       return;
     }
     const viaCmd = /\.(cmd|bat)$/i.test(programm);
@@ -37044,7 +37044,7 @@ function messlauf(ordner, timeoutMs = 24e4) {
     kind.stdout.on("data", (d) => aus += d.toString());
     kind.on("error", (e) => {
       clearTimeout(timer);
-      resolve2({ grundlast: 0, server: [], fehler: String(e) });
+      resolve3({ grundlast: 0, server: [], fehler: String(e) });
     });
     kind.on("close", () => {
       clearTimeout(timer);
@@ -37070,8 +37070,8 @@ function messlauf(ordner, timeoutMs = 24e4) {
           grundlast = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
         }
       }
-      if (grundlast) resolve2({ grundlast, server: server2 });
-      else resolve2({ grundlast: 0, server: server2, fehler: abgelaufen ? "Messlauf nach " + timeoutMs / 1e3 + " Sekunden abgebrochen." : "Messlauf lieferte keine Verbrauchszahl. Ist Claude Code angemeldet?" });
+      if (grundlast) resolve3({ grundlast, server: server2 });
+      else resolve3({ grundlast: 0, server: server2, fehler: abgelaufen ? "Messlauf nach " + timeoutMs / 1e3 + " Sekunden abgebrochen." : "Messlauf lieferte keine Verbrauchszahl. Ist Claude Code angemeldet?" });
     });
   });
 }
@@ -37565,26 +37565,232 @@ function vorgangsListe() {
   return alle.map((v) => `- ${v.id} (${v.datum}, ${v.ordner}): ${v.aenderungen.map((a) => a.hebel).join(", ") || L("keine \xC4nderung", "no change")}${v.zurueckgenommen?.length ? L(", zur\xFCckgenommen: ", ", undone: ") + v.zurueckgenommen.flatMap((z2) => z2.hebel).join(", ") : ""}`).join("\n");
 }
 
-// src/server.ts
-var VERSION = "2.0.2";
-var server = new McpServer(
-  { name: EIGENER_NAME, version: VERSION },
-  { instructions: L(
-    "tokenspAIre: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
-    "tokenspAIre: measures and lowers Claude Code token usage. Call its tools only when the user asks."
-  ) }
-);
+// src/einlesen.ts
+import { existsSync as existsSync5, readFileSync as readFileSync4, readdirSync as readdirSync3, statSync as statSync3 } from "node:fs";
+import { dirname, isAbsolute as isAbsolute3, join as join6, resolve as resolve2 } from "node:path";
+import { homedir as homedir3 } from "node:os";
+var MEMORY_ZEILEN = 200;
+var MEMORY_BYTES = 25 * 1024;
+var IMPORT_TIEFE = 5;
+function sichtbareZeilen(text2) {
+  const zeilen = text2.split(/\r?\n/);
+  const aus = [];
+  let imCode = false;
+  let imKommentar = false;
+  zeilen.forEach((roh, i) => {
+    if (!imKommentar && roh.trimStart().startsWith("```")) {
+      imCode = !imCode;
+      aus.push({ nummer: i + 1, text: roh });
+      return;
+    }
+    if (imCode) {
+      aus.push({ nummer: i + 1, text: roh });
+      return;
+    }
+    let rest = roh;
+    let sichtbar = "";
+    let hatteKommentar = imKommentar;
+    while (rest.length) {
+      if (imKommentar) {
+        const ende = rest.indexOf("-->");
+        if (ende < 0) break;
+        rest = rest.slice(ende + 3);
+        imKommentar = false;
+      } else {
+        const start = rest.indexOf("<!--");
+        if (start < 0) {
+          sichtbar += rest;
+          break;
+        }
+        sichtbar += rest.slice(0, start);
+        rest = rest.slice(start + 4);
+        imKommentar = true;
+        hatteKommentar = true;
+      }
+    }
+    if (hatteKommentar && sichtbar.trim() === "") return;
+    aus.push({ nummer: i + 1, text: sichtbar });
+  });
+  if (aus.length && aus[aus.length - 1].text === "" && aus[aus.length - 1].nummer === zeilen.length) aus.pop();
+  return aus;
+}
+var bytes = (s) => Buffer.byteLength(s, "utf8");
+var zeichenVon = (z2) => z2.reduce((s, x) => s + x.text.length + 1, 0);
+function geladenerTeil(text2) {
+  const sichtbar = sichtbareZeilen(text2);
+  let summe = 0;
+  for (let i = 0; i < sichtbar.length; i++) {
+    const neu = summe + bytes(sichtbar[i].text) + 1;
+    if (i >= MEMORY_ZEILEN) return { geladen: sichtbar.slice(0, i), nichtGeladen: sichtbar.slice(i), bytes: summe, grund: "zeilen" };
+    if (neu > MEMORY_BYTES) return { geladen: sichtbar.slice(0, i), nichtGeladen: sichtbar.slice(i), bytes: summe, grund: "bytes" };
+    summe = neu;
+  }
+  return { geladen: sichtbar, nichtGeladen: [], bytes: summe };
+}
+function projektName(ordner) {
+  return ordner.replace(/[^A-Za-z0-9]/g, "-");
+}
+function gitWurzel(ordner) {
+  let d = resolve2(ordner);
+  for (; ; ) {
+    if (existsSync5(join6(d, ".git"))) return d;
+    const hoch = dirname(d);
+    if (hoch === d) return resolve2(ordner);
+    d = hoch;
+  }
+}
+function eigenerGedaechtnisOrdner() {
+  const eigen = leseJson(SETTINGS, {}).autoMemoryDirectory;
+  if (typeof eigen !== "string" || !eigen) return void 0;
+  const pfad = eigen.startsWith("~/") ? join6(homedir3(), eigen.slice(2)) : eigen;
+  return isAbsolute3(pfad) ? pfad : void 0;
+}
+function gedaechtnisOrdner(ordner) {
+  return eigenerGedaechtnisOrdner() ?? join6(PROJECTS, projektName(gitWurzel(ordner)), "memory");
+}
+function alleGedaechtnisse() {
+  const liste = existsSync5(PROJECTS) ? readdirSync3(PROJECTS).map((s) => ({ schluessel: s, pfad: join6(PROJECTS, s, "memory", "MEMORY.md") })) : [];
+  const eigen = eigenerGedaechtnisOrdner();
+  if (eigen) liste.push({ schluessel: "eigenes", pfad: join6(eigen, "MEMORY.md") });
+  return liste.filter((g) => existsSync5(g.pfad) && statSync3(g.pfad).isFile()).sort((a, b) => a.schluessel.localeCompare(b.schluessel));
+}
+function importe(zeilen, basis) {
+  const treffer = [];
+  let imCode = false;
+  for (const z2 of zeilen) {
+    if (z2.text.trimStart().startsWith("```")) {
+      imCode = !imCode;
+      continue;
+    }
+    if (imCode) continue;
+    for (const wort of z2.text.split(/\s+/)) {
+      if (!wort.startsWith("@") || wort.length < 2 || wort.includes("`")) continue;
+      const roh = wort.slice(1).replace(/[),.;:]+$/, "");
+      const pfad = roh.startsWith("~/") ? join6(homedir3(), roh.slice(2)) : isAbsolute3(roh) ? roh : resolve2(basis, roh);
+      if (existsSync5(pfad) && statSync3(pfad).isFile()) treffer.push(pfad);
+    }
+  }
+  return treffer;
+}
+function kommentarZeilen(text2, sichtbar = sichtbareZeilen(text2)) {
+  return Math.max(0, text2.split(/\r?\n/).length - sichtbar.length - (text2.endsWith("\n") ? 1 : 0));
+}
+function mitImporten(pfad, art, liste, gesehen, tiefe = 0) {
+  const schluessel = resolve2(pfad).toLowerCase();
+  if (gesehen.has(schluessel) || !existsSync5(pfad)) return;
+  gesehen.add(schluessel);
+  const text2 = readFileSync4(pfad, "utf8");
+  const sichtbar = sichtbareZeilen(text2);
+  liste.push({ pfad, art, zeilen: sichtbar.length, zeichen: zeichenVon(sichtbar), kommentarZeilen: kommentarZeilen(text2, sichtbar) });
+  if (tiefe >= IMPORT_TIEFE) return;
+  for (const i of importe(sichtbar, dirname(pfad))) mitImporten(i, L("Import aus ", "import from ") + pfad, liste, gesehen, tiefe + 1);
+}
+function claudeMdQuellen(ordner) {
+  const liste = [];
+  const gesehen = /* @__PURE__ */ new Set();
+  mitImporten(CLAUDE_MD, L("pers\xF6nlich", "personal"), liste, gesehen);
+  gesehen.add(resolve2(homedir3(), ".claude", "CLAUDE.md").toLowerCase());
+  const ketten = [];
+  let d = resolve2(ordner);
+  for (; ; ) {
+    ketten.unshift(d);
+    const hoch = dirname(d);
+    if (hoch === d) break;
+    d = hoch;
+  }
+  for (const k of ketten) {
+    for (const name of ["CLAUDE.md", join6(".claude", "CLAUDE.md"), "CLAUDE.local.md"]) {
+      mitImporten(join6(k, name), L("Projekt", "project"), liste, gesehen);
+    }
+  }
+  return liste;
+}
+var grenzeText = (grund) => grund === "zeilen" ? L(`${MEMORY_ZEILEN} Zeilen`, `${MEMORY_ZEILEN}-line`) : `${MEMORY_BYTES / 1024} KB`;
+function einlesenBericht(ordner) {
+  const quellen = claudeMdQuellen(ordner);
+  let md = L(`# Was Claude immer einliest
+
+Ordner: ${ordner}
+
+## Anweisungen (CLAUDE.md)
+
+`, `# What Claude always reads
+
+Folder: ${ordner}
+
+## Instructions (CLAUDE.md)
+
+`);
+  if (!quellen.length) md += L("- keine CLAUDE.md gefunden\n", "- no CLAUDE.md found\n");
+  for (const q of quellen) {
+    md += `- ${q.pfad} (${q.art}): ${zahl(q.zeilen)} ${L("Zeilen", "lines")}, ${zahl(q.zeichen)} ${L("Zeichen", "characters")}` + (q.kommentarZeilen ? L(`, dazu ${zahl(q.kommentarZeilen)} Kommentarzeilen, die nicht eingelesen werden`, `, plus ${zahl(q.kommentarZeilen)} comment lines that are not read`) : "") + "\n";
+  }
+  const summe = quellen.reduce((s, q) => s + q.zeichen, 0);
+  md += L(`
+Zusammen ${zahl(summe)} Zeichen, bei jedem Schritt.
+`, `
+Together ${zahl(summe)} characters, on every step.
+`);
+  md += L("\n## Ged\xE4chtnis (MEMORY.md)\n\n", "\n## Memory (MEMORY.md)\n\n");
+  const pfad = join6(gedaechtnisOrdner(ordner), "MEMORY.md");
+  if (!existsSync5(pfad)) md += L("- f\xFCr diesen Ordner kein Ged\xE4chtnis vorhanden\n", "- no memory for this folder\n");
+  else {
+    const g = geladenerTeil(readFileSync4(pfad, "utf8"));
+    md += L(
+      `- ${pfad}: ${zahl(g.geladen.length)} Zeilen und ${zahl(g.bytes)} Bytes werden eingelesen (Grenze ${MEMORY_ZEILEN} Zeilen oder ${MEMORY_BYTES / 1024} KB).
+`,
+      `- ${pfad}: ${zahl(g.geladen.length)} lines and ${zahl(g.bytes)} bytes are read (limit ${MEMORY_ZEILEN} lines or ${MEMORY_BYTES / 1024} KB).
+`
+    );
+    if (g.nichtGeladen.length) md += L(
+      `- **${zahl(g.nichtGeladen.length)} Eintr\xE4ge ab Zeile ${g.nichtGeladen[0].nummer} werden nicht eingelesen** (Grenze ${grenzeText(g.grund)} erreicht). Claude sieht sie nur, wenn es gezielt in der Datei sucht.
+`,
+      `- **${zahl(g.nichtGeladen.length)} entries from line ${g.nichtGeladen[0].nummer} on are not read** (${grenzeText(g.grund)} limit reached). Claude only sees them when it searches the file on purpose.
+`
+    );
+    else md += L(`- Noch frei: ${zahl(MEMORY_ZEILEN - g.geladen.length)} Zeilen.
+`, `- Still free: ${zahl(MEMORY_ZEILEN - g.geladen.length)} lines.
+`);
+  }
+  const weitere = alleGedaechtnisse().length;
+  if (weitere > 1) md += L(`- Insgesamt gibt es ${weitere} Ged\xE4chtnisse (eines je Projektordner); geladen wird nur das des Ordners, in dem die Sitzung l\xE4uft.
+`, `- There are ${weitere} memories in total (one per project folder); only the one of the session's folder is loaded.
+`);
+  md += L(
+    "\nKommentare (`<!-- \u2026 -->`) liest Claude Code nicht ein; sie kosten nichts. Die genaue Token-Zahl aller Teile zusammen misst das Werkzeug **grundlast**.\n",
+    "\nClaude Code does not read comments (`<!-- \u2026 -->`); they cost nothing. The tool **grundlast** measures the exact token count of everything together.\n"
+  );
+  return md;
+}
+
+// src/erweiterung.ts
+var AUSGABE = "";
+var HINWEISE = "";
+function erweitern(_server) {
+}
+
+// src/antwort.ts
 var text = (t) => ({ content: [{ type: "text", text: t }] });
 var fehler = (t) => ({ content: [{ type: "text", text: t }], isError: true });
-function pruefeOrdner(ordner) {
-  return projektOrdner(ordner ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd(), bekannteOrdner());
-}
 async function sicher(f) {
   try {
     return text(await f());
   } catch (e) {
     return fehler(e instanceof Error ? e.message : String(e));
   }
+}
+
+// src/server.ts
+var VERSION = "2.1.0";
+var server = new McpServer(
+  { name: EIGENER_NAME, version: VERSION },
+  { instructions: L(
+    "tokenspAIre: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
+    "tokenspAIre: measures and lowers Claude Code token usage. Call its tools only when the user asks."
+  ) + HINWEISE }
+);
+function pruefeOrdner(ordner) {
+  return projektOrdner(ordner ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd(), bekannteOrdner());
 }
 var ordnerFeld = external_exports.string().optional().describe(L("Projektordner, Standard: aktueller Ordner", "Project folder, default: current folder"));
 server.registerTool("analyse", {
@@ -37644,6 +37850,17 @@ server.registerTool("grundlast", {
   const m = await grundlastMessen(pruefeOrdner(ordner), L("von Hand", "by hand"));
   return m.fehler ? L("Messung fehlgeschlagen: ", "Measurement failed: ") + m.fehler : L(`Grundlast: ${zahl(m.grundlast)} Tokens je Schritt.`, `Baseline: ${zahl(m.grundlast)} tokens per step.`);
 }));
+server.registerTool("einlesen", {
+  description: L(
+    "Zeigt, was Claude bei jedem Sitzungsstart einliest: CLAUDE.md-Dateien mit Importen und den geladenen Teil des Ged\xE4chtnisses (MEMORY.md, Grenze 200 Zeilen oder 25 KB). Nur lesen, kein Claude-Lauf. Gibt au\xDFerdem die Version aus.",
+    "Shows what Claude reads at every session start: CLAUDE.md files with imports and the loaded part of the memory (MEMORY.md, limit 200 lines or 25 KB). Read only, no Claude run. Also prints the version."
+  ),
+  inputSchema: { ordner: ordnerFeld },
+  annotations: { readOnlyHint: true }
+}, ({ ordner }) => sicher(() => einlesenBericht(pruefeOrdner(ordner)) + `
+tokenspAIre ${VERSION}${AUSGABE}
+`));
+erweitern(server);
 var prompt = (name, beschreibung, auftrag) => server.registerPrompt(name, { description: beschreibung }, () => ({
   messages: [{ role: "user", content: { type: "text", text: auftrag } }]
 }));

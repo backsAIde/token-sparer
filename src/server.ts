@@ -8,27 +8,25 @@ import { grundlastMessen } from "./messen.ts";
 import { HEBEL, zuruecknehmen, vorgaenge, bekannteOrdner, type Hebel } from "./hebel.ts";
 import { projektOrdner } from "./daten.ts";
 import { L, zahl, zeitpunkt } from "./sprache.ts";
+import { einlesenBericht } from "./einlesen.ts";
+import { AUSGABE, HINWEISE, erweitern } from "./erweiterung.ts";
+import { sicher } from "./antwort.ts";
 
-export const VERSION = "2.0.2";
+export const VERSION = "2.1.0";
 const server = new McpServer(
   { name: EIGENER_NAME, version: VERSION },
   { instructions: L(
     "tokenspAIre: misst und senkt den Token-Verbrauch von Claude Code. Werkzeuge nur auf Wunsch des Nutzers aufrufen.",
     "tokenspAIre: measures and lowers Claude Code token usage. Call its tools only when the user asks.",
-  ) },
+  ) + HINWEISE },
 );
 
-const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
-const fehler = (t: string) => ({ content: [{ type: "text" as const, text: t }], isError: true });
 
 // Exact folder key from ~/.claude.json; refuses relative, root and unknown (untrusted) folders.
 function pruefeOrdner(ordner: string | undefined): string {
   return projektOrdner(ordner ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd(), bekannteOrdner());
 }
 
-async function sicher(f: () => Promise<string> | string) {
-  try { return text(await f()); } catch (e) { return fehler(e instanceof Error ? e.message : String(e)); }
-}
 
 const ordnerFeld = z.string().optional().describe(L("Projektordner, Standard: aktueller Ordner", "Project folder, default: current folder"));
 
@@ -93,6 +91,17 @@ server.registerTool("grundlast", {
   const m = await grundlastMessen(pruefeOrdner(ordner), L("von Hand", "by hand"));
   return m.fehler ? L("Messung fehlgeschlagen: ", "Measurement failed: ") + m.fehler : L(`Grundlast: ${zahl(m.grundlast)} Tokens je Schritt.`, `Baseline: ${zahl(m.grundlast)} tokens per step.`);
 }));
+
+server.registerTool("einlesen", {
+  description: L(
+    "Zeigt, was Claude bei jedem Sitzungsstart einliest: CLAUDE.md-Dateien mit Importen und den geladenen Teil des Gedächtnisses (MEMORY.md, Grenze 200 Zeilen oder 25 KB). Nur lesen, kein Claude-Lauf. Gibt außerdem die Version aus.",
+    "Shows what Claude reads at every session start: CLAUDE.md files with imports and the loaded part of the memory (MEMORY.md, limit 200 lines or 25 KB). Read only, no Claude run. Also prints the version.",
+  ),
+  inputSchema: { ordner: ordnerFeld },
+  annotations: { readOnlyHint: true },
+}, ({ ordner }) => sicher(() => einlesenBericht(pruefeOrdner(ordner)) + `\ntokenspAIre ${VERSION}${AUSGABE}\n`));
+
+erweitern(server);
 
 const prompt = (name: string, beschreibung: string, auftrag: string) =>
   server.registerPrompt(name, { description: beschreibung }, () => ({

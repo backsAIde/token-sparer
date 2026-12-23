@@ -20,6 +20,7 @@ Der Name: „spare“ heißt auf Englisch einsparen, und das AI steht für die K
 | `vergleich` | Vergleicht den Verbrauch vor und nach dem Vergleichspunkt und speichert den Bericht. |
 | `stichtag` | Setzt den Vergleichspunkt auf jetzt, z. B. nach eigenen Umstellungen. |
 | `grundlast` | Misst die Grundlast per kurzem Testlauf und speichert sie im Verlauf. |
+| `einlesen` | Zeigt, was Claude immer einliest: CLAUDE.md samt Importen und das Gedächtnis (MEMORY.md) mit der Grenze von 200 Zeilen bzw. 25 KB. Ändert nichts. |
 
 Schrägstrich-Befehle: `/mcp__tokenspaire__analyse`, `…__sparen`, `…__vergleich`, `…__rueckgaengig`. Man kann auch einfach schreiben: „mach einen Token-Vergleich“.
 
@@ -111,6 +112,7 @@ Tools:
 - `vergleich`: before/after report.
 - `stichtag`: set the comparison point to now.
 - `grundlast`: exact baseline measurement.
+- `einlesen`: shows what Claude always reads in: CLAUDE.md with its imports and the memory (MEMORY.md) with its limit of 200 lines or 25 KB. Read-only.
 
 Levers:
 - **konnektoren:** connectors unused for 30 days, switched off for the current folder only.
