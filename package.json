@@ -1,6 +1,6 @@
 {
   "name": "tokenspaire",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "MCP server that measures and lowers Claude Code token usage, with inventory and undo",
   "main": "dist/server.mjs",
   "scripts": {

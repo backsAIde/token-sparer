@@ -12,7 +12,7 @@ import { einlesenBericht } from "./einlesen.ts";
 import { AUSGABE, HINWEISE, erweitern } from "./erweiterung.ts";
 import { sicher } from "./antwort.ts";
 
-export const VERSION = "2.1.0";
+export const VERSION = "2.1.1";
 const server = new McpServer(
   { name: EIGENER_NAME, version: VERSION },
   { instructions: L(

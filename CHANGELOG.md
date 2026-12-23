@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.1 (2026-12-23)
+
+**Deutsch**
+
+- `einlesen` erkennt Importe mit Satzzeichen dahinter (etwa „(siehe @regel.md).“) jetzt ohne aufwendige Mustersuche. Das Ergebnis ist gleich, nur bei sehr langen Wörtern schneller (Hinweis aus der SonarCloud-Prüfung).
+- Sonst keine Änderung. Vorhandene Sicherungen und Spar-Vorgänge bleiben unberührt.
+
+**English**
+
+- `einlesen` now trims punctuation after imports (such as "(siehe @regel.md).") without a backtracking pattern. Same result, only faster on very long words (finding from the SonarCloud check).
+- No other change. Existing backups and savings runs are left untouched.
+
 ## 2.1.0 (2026-12-23)
 
 **Deutsch**

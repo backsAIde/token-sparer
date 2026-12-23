@@ -1,7 +1,7 @@
 {
   "name": "tokenspaire",
   "displayName": "tokenspAIre",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Measures and lowers the token usage of Claude Code: exact baseline, inventory before every change, undo, before/after comparison.",
   "author": {
     "name": "Timo Kaepplinger",

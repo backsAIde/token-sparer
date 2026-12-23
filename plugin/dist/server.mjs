@@ -37654,6 +37654,11 @@ function alleGedaechtnisse() {
   if (eigen) liste.push({ schluessel: "eigenes", pfad: join6(eigen, "MEMORY.md") });
   return liste.filter((g) => existsSync5(g.pfad) && statSync3(g.pfad).isFile()).sort((a, b) => a.schluessel.localeCompare(b.schluessel));
 }
+function ohneSatzzeichen(wort) {
+  let ende = wort.length;
+  while (ende > 0 && "),.;:".includes(wort[ende - 1])) ende--;
+  return wort.slice(0, ende);
+}
 function importe(zeilen, basis) {
   const treffer = [];
   let imCode = false;
@@ -37665,7 +37670,7 @@ function importe(zeilen, basis) {
     if (imCode) continue;
     for (const wort of z2.text.split(/\s+/)) {
       if (!wort.startsWith("@") || wort.length < 2 || wort.includes("`")) continue;
-      const roh = wort.slice(1).replace(/[),.;:]+$/, "");
+      const roh = ohneSatzzeichen(wort.slice(1));
       const pfad = roh.startsWith("~/") ? join6(homedir3(), roh.slice(2)) : isAbsolute3(roh) ? roh : resolve2(basis, roh);
       if (existsSync5(pfad) && statSync3(pfad).isFile()) treffer.push(pfad);
     }
@@ -37781,7 +37786,7 @@ async function sicher(f) {
 }
 
 // src/server.ts
-var VERSION = "2.1.0";
+var VERSION = "2.1.1";
 var server = new McpServer(
   { name: EIGENER_NAME, version: VERSION },
   { instructions: L(
